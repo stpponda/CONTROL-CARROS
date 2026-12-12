@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="en" xml:lang="en" xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+<meta charset="UTF-8" />
+<title></title>
+
+<style type="text/css">
+.Normal {
+margin:1.0pt;
+margin-top:1.0pt;
+margin-bottom:1.0pt;
+margin-left:0.0pt;
+margin-right:0.0pt;
+text-indent:0.0pt;
+font-family:"Times New Roman";
+font-size:10.0pt;
+color:Black;
+font-weight:normal;
+border:none;
+}
+h1 {
+margin:1.0pt;
+margin-top:12.0pt;
+margin-bottom:3.0pt;
+margin-left:0.0pt;
+margin-right:0.0pt;
+text-indent:0.0pt;
+font-family:"Arial";
+font-size:18.0pt;
+color:Black;
+font-weight:bold;
+border:none;
+}
+h2 {
+margin:1.0pt;
+margin-top:12.0pt;
+margin-bottom:3.0pt;
+margin-left:0.0pt;
+margin-right:0.0pt;
+text-indent:0.0pt;
+font-family:"Arial";
+font-size:16.0pt;
+color:Black;
+font-weight:bold;
+border:none;
+}
+h3 {
+margin:1.0pt;
+margin-top:12.0pt;
+margin-bottom:3.0pt;
+margin-left:0.0pt;
+margin-right:0.0pt;
+text-indent:0.0pt;
+font-family:"Arial";
+font-size:14.0pt;
+color:Black;
+font-weight:bold;
+border:none;
+}
+
+
+</style>
+</head>
+<body>
+<p class="Normal">&lt;!DOCTYPE html&gt;</p>
+<p class="Normal">&lt;html lang=&quot;es&quot;&gt;</p>
+<p class="Normal">&lt;head&gt;</p>
+<p class="Normal">&nbsp; &lt;meta charset=&quot;UTF-8&quot; /&gt;</p>
+<p class="Normal">&nbsp; &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1.0&quot; /&gt;</p>
+<p class="Normal">&nbsp; &lt;title&gt;Control de Carros - Cerámica (Nube)&lt;/title&gt;</p>
+<p class="Normal">&nbsp; &lt;script src=&quot;https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2&quot;&gt;&lt;/script&gt;</p>
+<p class="Normal">&nbsp; &lt;script src=&quot;https://unpkg.com/html5-qrcode&quot;&gt;&lt;/script&gt;</p>
+<p class="Normal">&nbsp; &lt;script src=&quot;https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js&quot;&gt;&lt;/script&gt;</p>
+<p class="Normal">&nbsp; &lt;style&gt;</p>
+<p class="Normal">&nbsp;   body { font-family: system-ui, sans-serif; margin: 0; background: #f3f4f6; color: #111827; }</p>
+<p class="Normal">&nbsp;   header { background: #1f2937; color: #fff; padding: 14px 18px; display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center; }</p>
+<p class="Normal">&nbsp;   .container { max-width: 1000px; margin: 18px auto; padding: 0 14px; }</p>
+<p class="Normal">&nbsp;   .card { background: #fff; border-radius: 10px; padding: 16px; margin-bottom: 14px; box-shadow: 0 1px 3px rgba(0,0,0,.08); }</p>
+<p class="Normal">&nbsp;   .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }</p>
+<p class="Normal">&nbsp;   button { cursor: pointer; border: none; border-radius: 8px; padding: 9px 14px; font-weight: 600; background: #2563eb; color: #fff; }</p>
+<p class="Normal">&nbsp;   button:disabled { opacity: 0.6; cursor: not-allowed; }</p>
+<p class="Normal">&nbsp;   button.secondary { background: #e5e7eb; color: #111827; }</p>
+<p class="Normal">&nbsp;   button.danger { background: #dc2626; color: #fff; }</p>
+<p class="Normal">&nbsp;   button.qty { padding: 6px 12px; font-size: 16px; }</p>
+<p class="Normal">&nbsp;   select, input { padding: 8px 10px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 14px; }</p>
+<p class="Normal">&nbsp;   table { width: 100%; border-collapse: collapse; margin-top: 10px; }</p>
+<p class="Normal">&nbsp;   th, td { border-bottom: 1px solid #e5e7eb; padding: 8px; text-align: left; font-size: 13px; }</p>
+<p class="Normal">&nbsp;   .badge { padding: 3px 8px; border-radius: 999px; font-size: 12px; font-weight: 700; }</p>
+<p class="Normal">&nbsp;   .ok { background: #dcfce7; color: #166534; }</p>
+<p class="Normal">&nbsp;   .warn { background: #fef9c3; color: #854d0e; }</p>
+<p class="Normal">&nbsp;   .late { background: #fee2e2; color: #991b1b; }</p>
+<p class="Normal">&nbsp;   .pill { background: #dbeafe; color: #1e40af; padding: 4px 10px; border-radius: 999px; font-weight: 700; font-size: 13px; }</p>
+<p class="Normal">&nbsp;   .muted { color: #6b7280; font-size: 12px; }</p>
+<p class="Normal">&nbsp;   .status-bar { background: #ecfdf5; color: #065f46; border: 1px solid #a7f3d0; padding: 8px 12px; border-radius: 8px; font-size: 13px; margin-bottom: 14px; }</p>
+<p class="Normal">&nbsp;   .status-bar.error { background: #fef2f2; color: #991b1b; border-color: #fecaca; }</p>
+<p class="Normal">&nbsp;   #reader { width: 100%; max-width: 360px; margin-top: 10px; }</p>
+<p class="Normal">&nbsp;   .qr-box { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 10px; padding: 12px; margin-top: 10px; }</p>
+<p class="Normal">&nbsp;   #qrVisual { background: #fff; padding: 10px; border: 1px solid #d1d5db; border-radius: 8px; }</p>
+<p class="Normal">&nbsp;   @media print {</p>
+<p class="Normal">&nbsp;     header, .no-print { display: none !important; }</p>
+<p class="Normal">&nbsp;     body { background: #fff; }</p>
+<p class="Normal">&nbsp;     .card { box-shadow: none; border: 1px solid #d1d5db; }</p>
+<p class="Normal">&nbsp;   }</p>
+<p class="Normal">&nbsp; &lt;/style&gt;</p>
+<p class="Normal">&lt;/head&gt;</p>
+<p class="Normal">&lt;body&gt;</p>
+<p class="Normal">&nbsp; &lt;header&gt;</p>
+<p class="Normal">&nbsp;   &lt;div&gt;&lt;strong&gt;Control de Carros - Cerámica&lt;/strong&gt;&lt;/div&gt;</p>
+<p class="Normal">&nbsp;   &lt;div class=&quot;row&quot;&gt;</p>
+<p class="Normal">&nbsp;     &lt;label for=&quot;rol&quot;&gt;Perfil:&lt;/label&gt;</p>
+<p class="Normal">&nbsp;     &lt;select id=&quot;rol&quot; onchange=&quot;render()&quot;&gt;</p>
+<p class="Normal">&nbsp;       &lt;option value=&quot;operario&quot;&gt;Operario (sin precios)&lt;/option&gt;</p>
+<p class="Normal">&nbsp;       &lt;option value=&quot;admin&quot;&gt;Administrador (con precios y cierre)&lt;/option&gt;</p>
+<p class="Normal">&nbsp;     &lt;/select&gt;</p>
+<p class="Normal">&nbsp;   &lt;/div&gt;</p>
+<p class="Normal">&nbsp; &lt;/header&gt;</p>
+<p class="Normal">&nbsp;</p>
+<p class="Normal">&nbsp; &lt;div class=&quot;container&quot;&gt;</p>
+<p class="Normal">&nbsp;   &lt;div id=&quot;statusBar&quot; class=&quot;status-bar no-print&quot;&gt;Conectando con la base de datos...&lt;/div&gt;</p>
+<p class="Normal">&nbsp;</p>
+<p class="Normal">&nbsp;   &lt;!-- BLOQUE 1: PARTE DE TRABAJO Y ESCÁNER QR --&gt;</p>
+<p class="Normal">&nbsp;   &lt;div class=&quot;card no-print&quot;&gt;</p>
+<p class="Normal">&nbsp;     &lt;h3&gt;1. Registrar intervención en carro&lt;/h3&gt;</p>
+<p class="Normal">&nbsp;     &lt;div class=&quot;row&quot;&gt;</p>
+<p class="Normal">&nbsp;       &lt;button onclick=&quot;iniciarCamara()&quot;&gt;Escanear QR con cámara&lt;/button&gt;</p>
+<p class="Normal">&nbsp;       &lt;button class=&quot;secondary danger&quot; onclick=&quot;detenerCamara()&quot;&gt;Detener cámara&lt;/button&gt;</p>
+<p class="Normal">&nbsp;       &lt;button class=&quot;secondary&quot; onclick=&quot;cargarDatos()&quot;&gt;Actualizar datos&lt;/button&gt;</p>
+<p class="Normal">&nbsp;     &lt;/div&gt;</p>
+<p class="Normal">&nbsp;     &lt;div class=&quot;muted&quot; style=&quot;margin-top:6px;&quot;&gt;</p>
+<p class="Normal">&nbsp;       Apunta con la cámara al QR del carro. Requiere abrir la app desde una dirección HTTPS (Vercel) para que Android permita usar la cámara.</p>
+<p class="Normal">&nbsp;     &lt;/div&gt;</p>
+<p class="Normal">&nbsp;     &lt;div id=&quot;reader&quot;&gt;&lt;/div&gt;</p>
+<p class="Normal">&nbsp;</p>
+<p class="Normal">&nbsp;     &lt;div class=&quot;row&quot; style=&quot;margin-top:14px;&quot;&gt;</p>
+<p class="Normal">&nbsp;       &lt;label&gt;Carro:&lt;/label&gt;</p>
+<p class="Normal">&nbsp;       &lt;select id=&quot;carroSelect&quot; onchange=&quot;render()&quot;&gt;&lt;/select&gt;</p>
+<p class="Normal">&nbsp;</p>
+<p class="Normal">&nbsp;       &lt;label&gt;Centro asignado:&lt;/label&gt;</p>
+<p class="Normal">&nbsp;       &lt;span id=&quot;centroBadge&quot; class=&quot;pill&quot;&gt;-&lt;/span&gt;</p>
+<p class="Normal">&nbsp;</p>
+<p class="Normal">&nbsp;       &lt;label&gt;Operario:&lt;/label&gt;</p>
+<p class="Normal">&nbsp;       &lt;input id=&quot;operarioInput&quot; value=&quot;Operario 1&quot; style=&quot;width:140px;&quot; /&gt;</p>
+<p class="Normal">&nbsp;     &lt;/div&gt;</p>
+<p class="Normal">&nbsp;</p>
+<p class="Normal">&nbsp;     &lt;div class=&quot;row&quot; style=&quot;margin-top:12px;&quot;&gt;</p>
+<p class="Normal">&nbsp;       &lt;label&gt;&lt;input type=&quot;checkbox&quot; id=&quot;tEngrase&quot; /&gt; Engrase&lt;/label&gt;</p>
+<p class="Normal">&nbsp;       &lt;label&gt;&lt;input type=&quot;checkbox&quot; id=&quot;tPintura&quot; /&gt; Pintura&lt;/label&gt;</p>
+<p class="Normal">&nbsp;       &lt;label&gt;&lt;input type=&quot;checkbox&quot; id=&quot;tRevision&quot; checked /&gt; Revisión general (+90 días)&lt;/label&gt;</p>
+<p class="Normal">&nbsp;     &lt;/div&gt;</p>
+<p class="Normal">&nbsp;</p>
+<p class="Normal">&nbsp;     &lt;div id=&quot;piezasList&quot; style=&quot;margin-top:10px;&quot;&gt;&lt;/div&gt;</p>
+<p class="Normal">&nbsp;</p>
+<p class="Normal">&nbsp;     &lt;div style=&quot;margin-top:14px;&quot;&gt;</p>
+<p class="Normal">&nbsp;       &lt;button id=&quot;btnGuardar&quot; onclick=&quot;guardarParte()&quot;&gt;Guardar parte en la nube&lt;/button&gt;</p>
+<p class="Normal">&nbsp;     &lt;/div&gt;</p>
+<p class="Normal">&nbsp;   &lt;/div&gt;</p>
+<p class="Normal">&nbsp;</p>
+<p class="Normal">&nbsp;   &lt;!-- BLOQUE 2: LISTADO DE CARROS, ALERTAS Y ETIQUETA QR REAL --&gt;</p>
+<p class="Normal">&nbsp;   &lt;div class=&quot;card&quot;&gt;</p>
+<p class="Normal">&nbsp;     &lt;h3&gt;2. Carros, centro fijo, alertas y código QR&lt;/h3&gt;</p>
+<p class="Normal">&nbsp;     &lt;div class=&quot;row no-print&quot; style=&quot;margin-bottom:10px;&quot;&gt;</p>
+<p class="Normal">&nbsp;       &lt;input id=&quot;nuevoCarroInput&quot; placeholder=&quot;Nuevo carro (ej. 37-38)&quot; style=&quot;width:170px;&quot; /&gt;</p>
+<p class="Normal">&nbsp;       &lt;select id=&quot;nuevoCentroSelect&quot;&gt;&lt;/select&gt;</p>
+<p class="Normal">&nbsp;       &lt;button class=&quot;secondary&quot; onclick=&quot;agregarCarro()&quot;&gt;+ Guardar carro&lt;/button&gt;</p>
+<p class="Normal">&nbsp;       &lt;button class=&quot;secondary&quot; onclick=&quot;window.print()&quot;&gt;Imprimir listado&lt;/button&gt;</p>
+<p class="Normal">&nbsp;     &lt;/div&gt;</p>
+<p class="Normal">&nbsp;</p>
+<p class="Normal">&nbsp;     &lt;div class=&quot;qr-box no-print&quot;&gt;</p>
+<p class="Normal">&nbsp;       &lt;div id=&quot;qrVisual&quot;&gt;&lt;/div&gt;</p>
+<p class="Normal">&nbsp;       &lt;div style=&quot;flex:1; min-width:220px;&quot;&gt;</p>
+<p class="Normal">&nbsp;         &lt;div&gt;&lt;strong&gt;Etiqueta QR real del carro seleccionado:&lt;/strong&gt; &lt;span id=&quot;qrTitulo&quot;&gt;-&lt;/span&gt;&lt;/div&gt;</p>
+<p class="Normal">&nbsp;         &lt;div class=&quot;muted&quot; id=&quot;qrPayload&quot; style=&quot;margin:4px 0 10px;&quot;&gt;-&lt;/div&gt;</p>
+<p class="Normal">&nbsp;         &lt;div class=&quot;row&quot;&gt;</p>
+<p class="Normal">&nbsp;           &lt;button class=&quot;secondary&quot; onclick=&quot;descargarQR()&quot;&gt;Descargar QR (PNG)&lt;/button&gt;</p>
+<p class="Normal">&nbsp;         &lt;/div&gt;</p>
+<p class="Normal">&nbsp;         &lt;div class=&quot;muted&quot; style=&quot;margin-top:6px;&quot;&gt;Este código QR es estándar y lo lee directamente la cámara del móvil Android.&lt;/div&gt;</p>
+<p class="Normal">&nbsp;       &lt;/div&gt;</p>
+<p class="Normal">&nbsp;     &lt;/div&gt;</p>
+<p class="Normal">&nbsp;</p>
+<p class="Normal">&nbsp;     &lt;table&gt;</p>
+<p class="Normal">&nbsp;       &lt;thead&gt;</p>
+<p class="Normal">&nbsp;         &lt;tr&gt;</p>
+<p class="Normal">&nbsp;           &lt;th&gt;Carro&lt;/th&gt;</p>
+<p class="Normal">&nbsp;           &lt;th&gt;Centro fijo&lt;/th&gt;</p>
+<p class="Normal">&nbsp;           &lt;th&gt;Última revisión&lt;/th&gt;</p>
+<p class="Normal">&nbsp;           &lt;th&gt;Próxima alerta&lt;/th&gt;</p>
+<p class="Normal">&nbsp;           &lt;th&gt;Estado&lt;/th&gt;</p>
+<p class="Normal">&nbsp;           &lt;th class=&quot;no-print&quot;&gt;QR&lt;/th&gt;</p>
+<p class="Normal">&nbsp;         &lt;/tr&gt;</p>
+<p class="Normal">&nbsp;       &lt;/thead&gt;</p>
+<p class="Normal">&nbsp;       &lt;tbody id=&quot;carrosBody&quot;&gt;&lt;/tbody&gt;</p>
+<p class="Normal">&nbsp;     &lt;/table&gt;</p>
+<p class="Normal">&nbsp;   &lt;/div&gt;</p>
+<p class="Normal">&nbsp;</p>
+<p class="Normal">&nbsp;   &lt;!-- BLOQUE 3: CIERRE MENSUAL (SOLO ADMIN) --&gt;</p>
+<p class="Normal">&nbsp;   &lt;div class=&quot;card no-print&quot; id=&quot;adminCard&quot;&gt;</p>
+<p class="Normal">&nbsp;     &lt;h3&gt;3. Cierre mensual y material utilizado (Solo Admin)&lt;/h3&gt;</p>
+<p class="Normal">&nbsp;     &lt;p class=&quot;muted&quot;&gt;Filtra por fechas (por defecto del 21 del mes anterior al 20 del mes actual) y por centro logístico.&lt;/p&gt;</p>
+<p class="Normal">&nbsp;     &lt;div class=&quot;row&quot; style=&quot;margin-bottom:10px;&quot;&gt;</p>
+<p class="Normal">&nbsp;       &lt;label&gt;Desde:&lt;/label&gt;&lt;input type=&quot;date&quot; id=&quot;fDesde&quot; onchange=&quot;cargarCierre()&quot; /&gt;</p>
+<p class="Normal">&nbsp;       &lt;label&gt;Hasta:&lt;/label&gt;&lt;input type=&quot;date&quot; id=&quot;fHasta&quot; onchange=&quot;cargarCierre()&quot; /&gt;</p>
+<p class="Normal">&nbsp;       &lt;label&gt;Centro:&lt;/label&gt;</p>
+<p class="Normal">&nbsp;       &lt;select id=&quot;fCentro&quot; onchange=&quot;cargarCierre()&quot;&gt;</p>
+<p class="Normal">&nbsp;         &lt;option value=&quot;TODOS&quot;&gt;Todos los centros&lt;/option&gt;</p>
+<p class="Normal">&nbsp;       &lt;/select&gt;</p>
+<p class="Normal">&nbsp;       &lt;button class=&quot;secondary&quot; onclick=&quot;exportarCSV()&quot;&gt;Descargar CSV para albarán&lt;/button&gt;</p>
+<p class="Normal">&nbsp;     &lt;/div&gt;</p>
+<p class="Normal">&nbsp;     &lt;table&gt;</p>
+<p class="Normal">&nbsp;       &lt;thead&gt;</p>
+<p class="Normal">&nbsp;         &lt;tr&gt;</p>
+<p class="Normal">&nbsp;           &lt;th&gt;Código empresa&lt;/th&gt;</p>
+<p class="Normal">&nbsp;           &lt;th&gt;Concepto / Pieza&lt;/th&gt;</p>
+<p class="Normal">&nbsp;           &lt;th&gt;Unidades&lt;/th&gt;</p>
+<p class="Normal">&nbsp;           &lt;th&gt;Precio ud. (€)&lt;/th&gt;</p>
+<p class="Normal">&nbsp;           &lt;th&gt;Subtotal (€)&lt;/th&gt;</p>
+<p class="Normal">&nbsp;         &lt;/tr&gt;</p>
+<p class="Normal">&nbsp;       &lt;/thead&gt;</p>
+<p class="Normal">&nbsp;       &lt;tbody id=&quot;cierreBody&quot;&gt;&lt;/tbody&gt;</p>
+<p class="Normal">&nbsp;     &lt;/table&gt;</p>
+<p class="Normal">&nbsp;   &lt;/div&gt;</p>
+<p class="Normal">&nbsp; &lt;/div&gt;</p>
+<p class="Normal">&nbsp;</p>
+<p class="Normal">&nbsp; &lt;script&gt;</p>
+<p class="Normal">&nbsp;   const SUPABASE_URL = &quot;https://czkrgwoexcmczrkmteae.supabase.co&quot;;</p>
+<p class="Normal">&nbsp;   const SUPABASE_KEY = &quot;sb_publishable_QHwCzAa_qp7Vsf_5N7oOfg_AYgAuVQT&quot;;</p>
+<p class="Normal">&nbsp;   const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);</p>
+<p class="Normal">&nbsp;</p>
+<p class="Normal">&nbsp;   const CICLO_DIAS = 90;</p>
+<p class="Normal">&nbsp;   const AVISO_DIAS = 10;</p>
+<p class="Normal">&nbsp;</p>
+<p class="Normal">&nbsp;   let centros = [];</p>
+<p class="Normal">&nbsp;   let carros = [];</p>
+<p class="Normal">&nbsp;   let piezas = [];</p>
+<p class="Normal">&nbsp;   let cantTemp = {};</p>
+<p class="Normal">&nbsp;   let totalesCierre = {};</p>
+<p class="Normal">&nbsp;   let html5QrCode = null;</p>
+<p class="Normal">&nbsp;</p>
+<p class="Normal">&nbsp;   function setStatus(texto, esError = false) {</p>
+<p class="Normal">&nbsp;     const el = document.getElementById(&quot;statusBar&quot;);</p>
+<p class="Normal">&nbsp;     el.textContent = texto;</p>
+<p class="Normal">&nbsp;     el.className = esError ? &quot;status-bar error no-print&quot; : &quot;status-bar no-print&quot;;</p>
+<p class="Normal">&nbsp;   }</p>
+<p class="Normal">&nbsp;</p>
+<p class="Normal">&nbsp;   function initFechas() {</p>
+<p class="Normal">&nbsp;     const hoy = new Date();</p>
+<p class="Normal">&nbsp;     const y = hoy.getFullYear();</p>
+<p class="Normal">&nbsp;     const m = hoy.getMonth();</p>
+<p class="Normal">&nbsp;     const desde = new Date(y, m - 1, 21);</p>
+<p class="Normal">&nbsp;     const hasta = new Date(y, m, 20);</p>
+<p class="Normal">&nbsp;     document.getElementById(&quot;fDesde&quot;).value = desde.toISOString().slice(0, 10);</p>
+<p class="Normal">&nbsp;     document.getElementById(&quot;fHasta&quot;).value = hasta.toISOString().slice(0, 10);</p>
+<p class="Normal">&nbsp;   }</p>
+<p class="Normal">&nbsp;</p>
+<p class="Normal">&nbsp;   function resetCantTemp() {</p>
+<p class="Normal">&nbsp;     cantTemp = {};</p>
+<p class="Normal">&nbsp;     piezas.forEach(p =&gt; cantTemp[p.id] = 0);</p>
+<p class="Normal">&nbsp;   }</p>
+<p class="Normal">&nbsp;</p>
+<p class="Normal">&nbsp;   function cambiarCant(id, delta) {</p>
+<p class="Normal">&nbsp;     cantTemp[id] = Math.max(0, (cantTemp[id] || 0) + delta);</p>
+<p class="Normal">&nbsp;     renderPiezas();</p>
+<p class="Normal">&nbsp;   }</p>
+<p class="Normal">&nbsp;</p>
+<p class="Normal">&nbsp;   async function cargarDatos() {</p>
+<p class="Normal">&nbsp;     try {</p>
+<p class="Normal">&nbsp;       setStatus(&quot;Cargando datos desde Supabase...&quot;);</p>
+<p class="Normal">&nbsp;       const [resCentros, resCarros, resPiezas] = await Promise.all([</p>
+<p class="Normal">&nbsp;         db.from(&quot;centros&quot;).select(&quot;*&quot;).order(&quot;id&quot;),</p>
+<p class="Normal">&nbsp;         db.from(&quot;carros&quot;).select(&quot;*&quot;).order(&quot;id&quot;),</p>
+<p class="Normal">&nbsp;         db.from(&quot;piezas&quot;).select(&quot;*&quot;).order(&quot;id&quot;)</p>
+<p class="Normal">&nbsp;       ]);</p>
+<p class="Normal">&nbsp;</p>
+<p class="Normal">&nbsp;       if (resCentros.error) throw resCentros.error;</p>
+<p class="Normal">&nbsp;       if (resCarros.error) throw resCarros.error;</p>
+<p class="Normal">&nbsp;       if (resPiezas.error) throw resPiezas.error;</p>
+<p class="Normal">&nbsp;</p>
+<p class="Normal">&nbsp;       centros = resCentros.data || [];</p>
+<p class="Normal">&nbsp;       carros = resCarros.data || [];</p>
+<p class="Normal">&nbsp;       piezas = resPiezas.data || [];</p>
+<p class="Normal">&nbsp;</p>
+<p class="Normal">&nbsp;       if (Object.keys(cantTemp).length === 0) resetCantTemp();</p>
+<p class="Normal">&nbsp;       render();</p>
+<p class="Normal">&nbsp;       await cargarCierre();</p>
+<p class="Normal">&nbsp;       setStatus(`Conectado a la nube · ${carros.length} carros y ${piezas.length} piezas cargadas.`);</p>
+<p class="Normal">&nbsp;     } catch (err) {</p>
+<p class="Normal">&nbsp;       setStatus(&quot;Error al conectar con Supabase: &quot; + (err.message || err), true);</p>
+<p class="Normal">&nbsp;     }</p>
+<p class="Normal">&nbsp;   }</p>
+<p class="Normal">&nbsp;</p>
+<p class="Normal">&nbsp;   function actualizarQR() {</p>
+<p class="Normal">&nbsp;     const carroId = document.getElementById(&quot;carroSelect&quot;).value;</p>
+<p class="Normal">&nbsp;     const carro = carros.find(c =&gt; c.id === carroId);</p>
+<p class="Normal">&nbsp;     const cont = document.getElementById(&quot;qrVisual&quot;);</p>
+<p class="Normal">&nbsp;     cont.innerHTML = &quot;&quot;;</p>
+<p class="Normal">&nbsp;     if (!carro) return;</p>
+<p class="Normal">&nbsp;</p>
+<p class="Normal">&nbsp;     const payload = `CARRO:${carro.id}|CENTRO:${carro.centro_id}`;</p>
+<p class="Normal">&nbsp;     document.getElementById(&quot;qrTitulo&quot;).textContent = `Carro ${carro.id} (${carro.centro_id})`;</p>
+<p class="Normal">&nbsp;     document.getElementById(&quot;qrPayload&quot;).textContent = payload;</p>
+<p class="Normal">&nbsp;</p>
+<p class="Normal">&nbsp;     new QRCode(cont, {</p>
+<p class="Normal">&nbsp;       text: payload,</p>
+<p class="Normal">&nbsp;       width: 150,</p>
+<p class="Normal">&nbsp;       height: 150,</p>
+<p class="Normal">&nbsp;       correctLevel: QRCode.CorrectLevel.M</p>
+<p class="Normal">&nbsp;     });</p>
+<p class="Normal">&nbsp;   }</p>
+<p class="Normal">&nbsp;</p>
+<p class="Normal">&nbsp;   function descargarQR() {</p>
+<p class="Normal">&nbsp;     const carroId = document.getElementById(&quot;carroSelect&quot;).value;</p>
+<p class="Normal">&nbsp;     const canvas = document.querySelector(&quot;#qrVisual canvas&quot;);</p>
+<p class="Normal">&nbsp;     const img = document.querySelector(&quot;#qrVisual img&quot;);</p>
+<p class="Normal">&nbsp;     const url = canvas ? canvas.toDataURL(&quot;image/png&quot;) : (img ? img.src : null);</p>
+<p class="Normal">&nbsp;     if (!url) return;</p>
+<p class="Normal">&nbsp;     const a = document.createElement(&quot;a&quot;);</p>
+<p class="Normal">&nbsp;     a.href = url;</p>
+<p class="Normal">&nbsp;     a.download = `QR_carro_${carroId}.png`;</p>
+<p class="Normal">&nbsp;     a.click();</p>
+<p class="Normal">&nbsp;   }</p>
+<p class="Normal">&nbsp;</p>
+<p class="Normal">&nbsp;   async function procesarLecturaQR(textoLeido) {</p>
+<p class="Normal">&nbsp;     const limpio = (textoLeido || &quot;&quot;).trim().toUpperCase();</p>
+<p class="Normal">&nbsp;     let carroId = limpio;</p>
+<p class="Normal">&nbsp;     let centro = null;</p>
+<p class="Normal">&nbsp;</p>
+<p class="Normal">&nbsp;     if (limpio.includes(&quot;CARRO:&quot;)) {</p>
+<p class="Normal">&nbsp;       const segs = limpio.split(&quot;|&quot;);</p>
+<p class="Normal">&nbsp;       const cSeg = segs.find(s =&gt; s.startsWith(&quot;CARRO:&quot;));</p>
+<p class="Normal">&nbsp;       const ctSeg = segs.find(s =&gt; s.startsWith(&quot;CENTRO:&quot;));</p>
+<p class="Normal">&nbsp;       if (cSeg) carroId = cSeg.replace(&quot;CARRO:&quot;, &quot;&quot;).trim();</p>
+<p class="Normal">&nbsp;       if (ctSeg) centro = ctSeg.replace(&quot;CENTRO:&quot;, &quot;&quot;).trim();</p>
+<p class="Normal">&nbsp;     }</p>
+<p class="Normal">&nbsp;</p>
+<p class="Normal">&nbsp;     const carro = carros.find(c =&gt; c.id === carroId);</p>
+<p class="Normal">&nbsp;     if (carro) {</p>
+<p class="Normal">&nbsp;       document.getElementById(&quot;carroSelect&quot;).value = carro.id;</p>
+<p class="Normal">&nbsp;       render();</p>
+<p class="Normal">&nbsp;       await detenerCamara();</p>
+<p class="Normal">&nbsp;       setStatus(`QR detectado: Carro ${carro.id} (${carro.centro_id}).`);</p>
+<p class="Normal">&nbsp;     } else {</p>
+<p class="Normal">&nbsp;       alert(`El carro &quot;${carroId}&quot; (${centro || &quot;sin centro&quot;}) no está dado de alta todavía. Puedes añadirlo en el bloque 2.`);</p>
+<p class="Normal">&nbsp;     }</p>
+<p class="Normal">&nbsp;   }</p>
+<p class="Normal">&nbsp;</p>
+<p class="Normal">&nbsp;   async function iniciarCamara() {</p>
+<p class="Normal">&nbsp;     if (!window.Html5Qrcode) {</p>
+<p class="Normal">&nbsp;       alert(&quot;No se pudo cargar el lector QR. Revisa la conexión a internet.&quot;);</p>
+<p class="Normal">&nbsp;       return;</p>
+<p class="Normal">&nbsp;     }</p>
+<p class="Normal">&nbsp;     if (!html5QrCode) html5QrCode = new Html5Qrcode(&quot;reader&quot;);</p>
+<p class="Normal">&nbsp;     try {</p>
+<p class="Normal">&nbsp;       await html5QrCode.start(</p>
+<p class="Normal">&nbsp;         { facingMode: &quot;environment&quot; },</p>
+<p class="Normal">&nbsp;         { fps: 10, qrbox: { width: 220, height: 220 } },</p>
+<p class="Normal">&nbsp;         (decodedText) =&gt; procesarLecturaQR(decodedText),</p>
+<p class="Normal">&nbsp;         () =&gt; {}</p>
+<p class="Normal">&nbsp;       );</p>
+<p class="Normal">&nbsp;     } catch (err) {</p>
+<p class="Normal">&nbsp;       alert(&quot;No se pudo abrir la cámara: &quot; + err + &quot;. Asegúrate de abrir la página desde HTTPS (Vercel) y dar permiso de cámara.&quot;);</p>
+<p class="Normal">&nbsp;     }</p>
+<p class="Normal">&nbsp;   }</p>
+<p class="Normal">&nbsp;</p>
+<p class="Normal">&nbsp;   async function detenerCamara() {</p>
+<p class="Normal">&nbsp;     if (html5QrCode &amp;&amp; html5QrCode.isScanning) {</p>
+<p class="Normal">&nbsp;       await html5QrCode.stop();</p>
+<p class="Normal">&nbsp;     }</p>
+<p class="Normal">&nbsp;   }</p>
+<p class="Normal">&nbsp;</p>
+<p class="Normal">&nbsp;   async function agregarCarro() {</p>
+<p class="Normal">&nbsp;     const id = document.getElementById(&quot;nuevoCarroInput&quot;).value.trim().toUpperCase();</p>
+<p class="Normal">&nbsp;     const centro_id = document.getElementById(&quot;nuevoCentroSelect&quot;).value;</p>
+<p class="Normal">&nbsp;     if (!id) return alert(&quot;Escribe un número de carro (ej. 37-38).&quot;);</p>
+<p class="Normal">&nbsp;</p>
+<p class="Normal">&nbsp;     const hoyStr = new Date().toISOString().slice(0, 10);</p>
+<p class="Normal">&nbsp;     const proxStr = new Date(Date.now() + CICLO_DIAS * 86400000).toISOString().slice(0, 10);</p>
+<p class="Normal">&nbsp;</p>
+<p class="Normal">&nbsp;     const { error } = await db.from(&quot;carros&quot;).upsert({</p>
+<p class="Normal">&nbsp;       id,</p>
+<p class="Normal">&nbsp;       centro_id,</p>
+<p class="Normal">&nbsp;       ultima_revision: hoyStr,</p>
+<p class="Normal">&nbsp;       proxima_alerta: proxStr</p>
+<p class="Normal">&nbsp;     });</p>
+<p class="Normal">&nbsp;</p>
+<p class="Normal">&nbsp;     if (error) return alert(&quot;Error al guardar carro: &quot; + error.message);</p>
+<p class="Normal">&nbsp;</p>
+<p class="Normal">&nbsp;     document.getElementById(&quot;nuevoCarroInput&quot;).value = &quot;&quot;;</p>
+<p class="Normal">&nbsp;     await cargarDatos();</p>
+<p class="Normal">&nbsp;     document.getElementById(&quot;carroSelect&quot;).value = id;</p>
+<p class="Normal">&nbsp;     render();</p>
+<p class="Normal">&nbsp;   }</p>
+<p class="Normal">&nbsp;</p>
+<p class="Normal">&nbsp;   async function guardarParte() {</p>
+<p class="Normal">&nbsp;     const btn = document.getElementById(&quot;btnGuardar&quot;);</p>
+<p class="Normal">&nbsp;     const carroId = document.getElementById(&quot;carroSelect&quot;).value;</p>
+<p class="Normal">&nbsp;     const carro = carros.find(c =&gt; c.id === carroId);</p>
+<p class="Normal">&nbsp;     if (!carro) return alert(&quot;Selecciona un carro válido.&quot;);</p>
+<p class="Normal">&nbsp;</p>
+<p class="Normal">&nbsp;     const operario = document.getElementById(&quot;operarioInput&quot;).value.trim() || &quot;Sin nombre&quot;;</p>
+<p class="Normal">&nbsp;     const engrase = document.getElementById(&quot;tEngrase&quot;).checked;</p>
+<p class="Normal">&nbsp;     const pintura = document.getElementById(&quot;tPintura&quot;).checked;</p>
+<p class="Normal">&nbsp;     const revision_general = document.getElementById(&quot;tRevision&quot;).checked;</p>
+<p class="Normal">&nbsp;     const hoyStr = new Date().toISOString().slice(0, 10);</p>
+<p class="Normal">&nbsp;</p>
+<p class="Normal">&nbsp;     btn.disabled = true;</p>
+<p class="Normal">&nbsp;     try {</p>
+<p class="Normal">&nbsp;       const { data: parteInsertada, error: errParte } = await db</p>
+<p class="Normal">&nbsp;         .from(&quot;partes_trabajo&quot;)</p>
+<p class="Normal">&nbsp;         .insert({</p>
+<p class="Normal">&nbsp;           fecha: hoyStr,</p>
+<p class="Normal">&nbsp;           carro_id: carro.id,</p>
+<p class="Normal">&nbsp;           centro_id: carro.centro_id,</p>
+<p class="Normal">&nbsp;           operario,</p>
+<p class="Normal">&nbsp;           engrase,</p>
+<p class="Normal">&nbsp;           pintura,</p>
+<p class="Normal">&nbsp;           revision_general</p>
+<p class="Normal">&nbsp;         })</p>
+<p class="Normal">&nbsp;         .select()</p>
+<p class="Normal">&nbsp;         .single();</p>
+<p class="Normal">&nbsp;</p>
+<p class="Normal">&nbsp;       if (errParte) throw errParte;</p>
+<p class="Normal">&nbsp;</p>
+<p class="Normal">&nbsp;       const items = piezas</p>
+<p class="Normal">&nbsp;         .filter(p =&gt; (cantTemp[p.id] || 0) &gt; 0)</p>
+<p class="Normal">&nbsp;         .map(p =&gt; ({</p>
+<p class="Normal">&nbsp;           parte_id: parteInsertada.id,</p>
+<p class="Normal">&nbsp;           pieza_id: p.id,</p>
+<p class="Normal">&nbsp;           cantidad: cantTemp[p.id]</p>
+<p class="Normal">&nbsp;         }));</p>
+<p class="Normal">&nbsp;</p>
+<p class="Normal">&nbsp;       if (items.length &gt; 0) {</p>
+<p class="Normal">&nbsp;         const { error: errItems } = await db.from(&quot;partes_piezas&quot;).insert(items);</p>
+<p class="Normal">&nbsp;         if (errItems) throw errItems;</p>
+<p class="Normal">&nbsp;       }</p>
+<p class="Normal">&nbsp;</p>
+<p class="Normal">&nbsp;       if (revision_general) {</p>
+<p class="Normal">&nbsp;         const proxStr = new Date(Date.now() + CICLO_DIAS * 86400000).toISOString().slice(0, 10);</p>
+<p class="Normal">&nbsp;         const { error: errCarro } = await db</p>
+<p class="Normal">&nbsp;           .from(&quot;carros&quot;)</p>
+<p class="Normal">&nbsp;           .update({ ultima_revision: hoyStr, proxima_alerta: proxStr })</p>
+<p class="Normal">&nbsp;           .eq(&quot;id&quot;, carro.id);</p>
+<p class="Normal">&nbsp;         if (errCarro) throw errCarro;</p>
+<p class="Normal">&nbsp;       }</p>
+<p class="Normal">&nbsp;</p>
+<p class="Normal">&nbsp;       resetCantTemp();</p>
+<p class="Normal">&nbsp;       await cargarDatos();</p>
+<p class="Normal">&nbsp;       alert(`Parte guardado correctamente para el carro ${carro.id} (${carro.centro_id}).`);</p>
+<p class="Normal">&nbsp;     } catch (err) {</p>
+<p class="Normal">&nbsp;       alert(&quot;Error al guardar el parte: &quot; + (err.message || err));</p>
+<p class="Normal">&nbsp;     } finally {</p>
+<p class="Normal">&nbsp;       btn.disabled = false;</p>
+<p class="Normal">&nbsp;     }</p>
+<p class="Normal">&nbsp;   }</p>
+<p class="Normal">&nbsp;</p>
+<p class="Normal">&nbsp;   function renderPiezas() {</p>
+<p class="Normal">&nbsp;     const esAdmin = document.getElementById(&quot;rol&quot;).value === &quot;admin&quot;;</p>
+<p class="Normal">&nbsp;     document.getElementById(&quot;piezasList&quot;).innerHTML = piezas.map(p =&gt; `</p>
+<p class="Normal">&nbsp;       &lt;div class=&quot;row&quot; style=&quot;justify-content:space-between; padding:7px 0; border-bottom:1px solid #f3f4f6;&quot;&gt;</p>
+<p class="Normal">&nbsp;         &lt;div style=&quot;max-width:72%;&quot;&gt;</p>
+<p class="Normal">&nbsp;           &lt;strong&gt;${p.nombre}&lt;/strong&gt; &lt;span class=&quot;muted&quot;&gt;(${p.codigo_empresa})&lt;/span&gt;</p>
+<p class="Normal">&nbsp;           ${esAdmin ? `&lt;span style=&quot;margin-left:8px; color:#047857; font-weight:700;&quot;&gt;[${Number(p.precio_unitario).toFixed(2)} €]&lt;/span&gt;` : &quot;&quot;}</p>
+<p class="Normal">&nbsp;         &lt;/div&gt;</p>
+<p class="Normal">&nbsp;         &lt;div class=&quot;row&quot;&gt;</p>
+<p class="Normal">&nbsp;           &lt;button class=&quot;qty secondary&quot; onclick=&quot;cambiarCant(&apos;${p.id}&apos;, -1)&quot;&gt;-&lt;/button&gt;</p>
+<p class="Normal">&nbsp;           &lt;span style=&quot;min-width:24px; text-align:center; font-weight:700;&quot;&gt;${cantTemp[p.id] || 0}&lt;/span&gt;</p>
+<p class="Normal">&nbsp;           &lt;button class=&quot;qty&quot; onclick=&quot;cambiarCant(&apos;${p.id}&apos;, 1)&quot;&gt;+&lt;/button&gt;</p>
+<p class="Normal">&nbsp;         &lt;/div&gt;</p>
+<p class="Normal">&nbsp;       &lt;/div&gt;</p>
+<p class="Normal">&nbsp;     `).join(&quot;&quot;);</p>
+<p class="Normal">&nbsp;   }</p>
+<p class="Normal">&nbsp;</p>
+<p class="Normal">&nbsp;   function estadoCarro(alertaStr) {</p>
+<p class="Normal">&nbsp;     if (!alertaStr) return `&lt;span class=&quot;badge ok&quot;&gt;Sin fecha&lt;/span&gt;`;</p>
+<p class="Normal">&nbsp;     const hoy = new Date().toISOString().slice(0, 10);</p>
+<p class="Normal">&nbsp;     if (alertaStr &lt; hoy) return `&lt;span class=&quot;badge late&quot;&gt;Vencida&lt;/span&gt;`;</p>
+<p class="Normal">&nbsp;     const diffDias = (new Date(alertaStr) - new Date(hoy)) / (1000 * 60 * 60 * 24);</p>
+<p class="Normal">&nbsp;     if (diffDias &lt;= AVISO_DIAS) return `&lt;span class=&quot;badge warn&quot;&gt;Próxima&lt;/span&gt;`;</p>
+<p class="Normal">&nbsp;     return `&lt;span class=&quot;badge ok&quot;&gt;Al día&lt;/span&gt;`;</p>
+<p class="Normal">&nbsp;   }</p>
+<p class="Normal">&nbsp;</p>
+<p class="Normal">&nbsp;   async function cargarCierre() {</p>
+<p class="Normal">&nbsp;     const esAdmin = document.getElementById(&quot;rol&quot;).value === &quot;admin&quot;;</p>
+<p class="Normal">&nbsp;     document.getElementById(&quot;adminCard&quot;).style.display = esAdmin ? &quot;block&quot; : &quot;none&quot;;</p>
+<p class="Normal">&nbsp;     if (!esAdmin) return;</p>
+<p class="Normal">&nbsp;</p>
+<p class="Normal">&nbsp;     const desde = document.getElementById(&quot;fDesde&quot;).value;</p>
+<p class="Normal">&nbsp;     const hasta = document.getElementById(&quot;fHasta&quot;).value;</p>
+<p class="Normal">&nbsp;     const centroFiltro = document.getElementById(&quot;fCentro&quot;).value;</p>
+<p class="Normal">&nbsp;</p>
+<p class="Normal">&nbsp;     let query = db</p>
+<p class="Normal">&nbsp;       .from(&quot;partes_trabajo&quot;)</p>
+<p class="Normal">&nbsp;       .select(&quot;id, fecha, centro_id, partes_piezas(pieza_id, cantidad)&quot;);</p>
+<p class="Normal">&nbsp;</p>
+<p class="Normal">&nbsp;     if (desde) query = query.gte(&quot;fecha&quot;, desde);</p>
+<p class="Normal">&nbsp;     if (hasta) query = query.lte(&quot;fecha&quot;, hasta);</p>
+<p class="Normal">&nbsp;     if (centroFiltro &amp;&amp; centroFiltro !== &quot;TODOS&quot;) query = query.eq(&quot;centro_id&quot;, centroFiltro);</p>
+<p class="Normal">&nbsp;</p>
+<p class="Normal">&nbsp;     const { data, error } = await query;</p>
+<p class="Normal">&nbsp;     if (error) {</p>
+<p class="Normal">&nbsp;       setStatus(&quot;Error cargando cierre mensual: &quot; + error.message, true);</p>
+<p class="Normal">&nbsp;       return;</p>
+<p class="Normal">&nbsp;     }</p>
+<p class="Normal">&nbsp;</p>
+<p class="Normal">&nbsp;     totalesCierre = {};</p>
+<p class="Normal">&nbsp;     piezas.forEach(p =&gt; totalesCierre[p.id] = 0);</p>
+<p class="Normal">&nbsp;</p>
+<p class="Normal">&nbsp;     (data || []).forEach(parte =&gt; {</p>
+<p class="Normal">&nbsp;       (parte.partes_piezas || []).forEach(item =&gt; {</p>
+<p class="Normal">&nbsp;         totalesCierre[item.pieza_id] = (totalesCierre[item.pieza_id] || 0) + item.cantidad;</p>
+<p class="Normal">&nbsp;       });</p>
+<p class="Normal">&nbsp;     });</p>
+<p class="Normal">&nbsp;</p>
+<p class="Normal">&nbsp;     let totalGeneral = 0;</p>
+<p class="Normal">&nbsp;     const filas = piezas.map(p =&gt; {</p>
+<p class="Normal">&nbsp;       const uds = totalesCierre[p.id] || 0;</p>
+<p class="Normal">&nbsp;       const precio = Number(p.precio_unitario || 0);</p>
+<p class="Normal">&nbsp;       const sub = uds * precio;</p>
+<p class="Normal">&nbsp;       totalGeneral += sub;</p>
+<p class="Normal">&nbsp;       return `</p>
+<p class="Normal">&nbsp;         &lt;tr&gt;</p>
+<p class="Normal">&nbsp;           &lt;td&gt;${p.codigo_empresa}&lt;/td&gt;</p>
+<p class="Normal">&nbsp;           &lt;td&gt;${p.nombre}&lt;/td&gt;</p>
+<p class="Normal">&nbsp;           &lt;td&gt;&lt;strong&gt;${uds}&lt;/strong&gt;&lt;/td&gt;</p>
+<p class="Normal">&nbsp;           &lt;td&gt;${precio.toFixed(2)} €&lt;/td&gt;</p>
+<p class="Normal">&nbsp;           &lt;td&gt;&lt;strong&gt;${sub.toFixed(2)} €&lt;/strong&gt;&lt;/td&gt;</p>
+<p class="Normal">&nbsp;         &lt;/tr&gt;</p>
+<p class="Normal">&nbsp;       `;</p>
+<p class="Normal">&nbsp;     }).join(&quot;&quot;);</p>
+<p class="Normal">&nbsp;</p>
+<p class="Normal">&nbsp;     document.getElementById(&quot;cierreBody&quot;).innerHTML = filas + `</p>
+<p class="Normal">&nbsp;       &lt;tr&gt;</p>
+<p class="Normal">&nbsp;         &lt;td colspan=&quot;4&quot; style=&quot;text-align:right;&quot;&gt;&lt;strong&gt;TOTAL IMPORTE FILTRADO:&lt;/strong&gt;&lt;/td&gt;</p>
+<p class="Normal">&nbsp;         &lt;td&gt;&lt;strong&gt;${totalGeneral.toFixed(2)} €&lt;/strong&gt;&lt;/td&gt;</p>
+<p class="Normal">&nbsp;       &lt;/tr&gt;</p>
+<p class="Normal">&nbsp;     `;</p>
+<p class="Normal">&nbsp;   }</p>
+<p class="Normal">&nbsp;</p>
+<p class="Normal">&nbsp;   function exportarCSV() {</p>
+<p class="Normal">&nbsp;     const desde = document.getElementById(&quot;fDesde&quot;).value;</p>
+<p class="Normal">&nbsp;     const hasta = document.getElementById(&quot;fHasta&quot;).value;</p>
+<p class="Normal">&nbsp;     const centroFiltro = document.getElementById(&quot;fCentro&quot;).value;</p>
+<p class="Normal">&nbsp;</p>
+<p class="Normal">&nbsp;     let csv = &quot;Codigo;Concepto;Unidades;PrecioUnitario;Subtotal\n&quot;;</p>
+<p class="Normal">&nbsp;     piezas.forEach(p =&gt; {</p>
+<p class="Normal">&nbsp;       const uds = totalesCierre[p.id] || 0;</p>
+<p class="Normal">&nbsp;       const precio = Number(p.precio_unitario || 0);</p>
+<p class="Normal">&nbsp;       csv += `${p.codigo_empresa};&quot;${p.nombre}&quot;;${uds};${precio.toFixed(2)};${(uds * precio).toFixed(2)}\n`;</p>
+<p class="Normal">&nbsp;     });</p>
+<p class="Normal">&nbsp;</p>
+<p class="Normal">&nbsp;     const blob = new Blob([csv], { type: &quot;text/csv;charset=utf-8;&quot; });</p>
+<p class="Normal">&nbsp;     const url = URL.createObjectURL(blob);</p>
+<p class="Normal">&nbsp;     const a = document.createElement(&quot;a&quot;);</p>
+<p class="Normal">&nbsp;     a.href = url;</p>
+<p class="Normal">&nbsp;     a.download = `albaran_${centroFiltro}_${desde}_a_${hasta}.csv`;</p>
+<p class="Normal">&nbsp;     a.click();</p>
+<p class="Normal">&nbsp;   }</p>
+<p class="Normal">&nbsp;</p>
+<p class="Normal">&nbsp;   function render() {</p>
+<p class="Normal">&nbsp;     const selCarro = document.getElementById(&quot;carroSelect&quot;);</p>
+<p class="Normal">&nbsp;     const actualCarro = selCarro.value;</p>
+<p class="Normal">&nbsp;     selCarro.innerHTML = carros.map(c =&gt; `&lt;option value=&quot;${c.id}&quot;&gt;${c.id} (${c.centro_id})&lt;/option&gt;`).join(&quot;&quot;);</p>
+<p class="Normal">&nbsp;     if (actualCarro &amp;&amp; carros.some(c =&gt; c.id === actualCarro)) selCarro.value = actualCarro;</p>
+<p class="Normal">&nbsp;</p>
+<p class="Normal">&nbsp;     const carroActivo = carros.find(c =&gt; c.id === selCarro.value);</p>
+<p class="Normal">&nbsp;     document.getElementById(&quot;centroBadge&quot;).textContent = carroActivo ? carroActivo.centro_id : &quot;-&quot;;</p>
+<p class="Normal">&nbsp;</p>
+<p class="Normal">&nbsp;     const nuevoCentroSel = document.getElementById(&quot;nuevoCentroSelect&quot;);</p>
+<p class="Normal">&nbsp;     const actualNuevoCentro = nuevoCentroSel.value;</p>
+<p class="Normal">&nbsp;     nuevoCentroSel.innerHTML = centros.map(ct =&gt; `&lt;option value=&quot;${ct.id}&quot;&gt;${ct.nombre}&lt;/option&gt;`).join(&quot;&quot;);</p>
+<p class="Normal">&nbsp;     if (actualNuevoCentro &amp;&amp; centros.some(c =&gt; c.id === actualNuevoCentro)) nuevoCentroSel.value = actualNuevoCentro;</p>
+<p class="Normal">&nbsp;</p>
+<p class="Normal">&nbsp;     const fCentro = document.getElementById(&quot;fCentro&quot;);</p>
+<p class="Normal">&nbsp;     const actualFCentro = fCentro.value;</p>
+<p class="Normal">&nbsp;     fCentro.innerHTML = `&lt;option value=&quot;TODOS&quot;&gt;Todos los centros&lt;/option&gt;` +</p>
+<p class="Normal">&nbsp;       centros.map(ct =&gt; `&lt;option value=&quot;${ct.id}&quot;&gt;${ct.nombre}&lt;/option&gt;`).join(&quot;&quot;);</p>
+<p class="Normal">&nbsp;     if (actualFCentro) fCentro.value = actualFCentro;</p>
+<p class="Normal">&nbsp;</p>
+<p class="Normal">&nbsp;     renderPiezas();</p>
+<p class="Normal">&nbsp;     actualizarQR();</p>
+<p class="Normal">&nbsp;</p>
+<p class="Normal">&nbsp;     document.getElementById(&quot;carrosBody&quot;).innerHTML = carros.map(c =&gt; `</p>
+<p class="Normal">&nbsp;       &lt;tr&gt;</p>
+<p class="Normal">&nbsp;         &lt;td&gt;&lt;strong&gt;${c.id}&lt;/strong&gt;&lt;/td&gt;</p>
+<p class="Normal">&nbsp;         &lt;td&gt;${c.centro_id}&lt;/td&gt;</p>
+<p class="Normal">&nbsp;         &lt;td&gt;${c.ultima_revision || &quot;-&quot;}&lt;/td&gt;</p>
+<p class="Normal">&nbsp;         &lt;td&gt;${c.proxima_alerta || &quot;-&quot;}&lt;/td&gt;</p>
+<p class="Normal">&nbsp;         &lt;td&gt;${estadoCarro(c.proxima_alerta)}&lt;/td&gt;</p>
+<p class="Normal">&nbsp;         &lt;td class=&quot;no-print&quot;&gt;&lt;button class=&quot;secondary&quot; onclick=&quot;document.getElementById(&apos;carroSelect&apos;).value=&apos;${c.id}&apos;; render();&quot;&gt;Ver
+QR&lt;/button&gt;&lt;/td&gt;</p>
+<p class="Normal">&nbsp;       &lt;/tr&gt;</p>
+<p class="Normal">&nbsp;     `).join(&quot;&quot;);</p>
+<p class="Normal">&nbsp;</p>
+<p class="Normal">&nbsp;     cargarCierre();</p>
+<p class="Normal">&nbsp;   }</p>
+<p class="Normal">&nbsp;</p>
+<p class="Normal">&nbsp;   initFechas();</p>
+<p class="Normal">&nbsp;   cargarDatos();</p>
+<p class="Normal">&nbsp; &lt;/script&gt;</p>
+<p class="Normal">&lt;/body&gt;</p>
+<p class="Normal">&lt;/html&gt;</p>
+</body>
+</html>
