@@ -85,7 +85,9 @@
       </div>
 
       <div class="row" style="margin-top:12px;">
-        <label><input type="checkbox" id="tRevision" checked /> Revisión general</label>
+       <span><strong>Revisión general:</strong></span>
+<label><input type="radio" name="revGeneral" id="revSi" /> Sí</label>
+<label><input type="radio" name="revGeneral" id="revNo" /> No</label>
 <span id="cicloAdminBox" style="display:none; align-items:center; gap:6px;">
   <label for="cicloDiasInput">Próxima alerta en:</label>
   <input type="number" id="cicloDiasInput" value="90" min="1" style="width:80px;" />
@@ -346,7 +348,11 @@
       const operario = document.getElementById("operarioInput").value.trim() || "Sin nombre";
             const engrase = false;
       const pintura = false;
-      const revision_general = document.getElementById("tRevision").checked;
+           const revSi = document.getElementById("revSi").checked;
+      const revNo = document.getElementById("revNo").checked;
+      if (!revSi && !revNo) return alert("Debes marcar SÍ o NO en Revisión general antes de guardar.");
+      const revision_general = revSi;
+
       const diasCiclo = parseInt(document.getElementById("cicloDiasInput").value, 10) || CICLO_DIAS;
 
       const hoyStr = new Date().toISOString().slice(0, 10);
@@ -393,6 +399,12 @@
 
 
         resetCantTemp();
+        resetCantTemp();
+        document.getElementById("revSi").checked = false;
+        document.getElementById("revNo").checked = false;
+        await cargarDatos();
+        alert(`Parte guardado correctamente para el carro ${carro.id} (${carro.centro_id}).`);
+
         await cargarDatos();
         alert(`Parte guardado correctamente para el carro ${carro.id} (${carro.centro_id}).`);
       } catch (err) {
