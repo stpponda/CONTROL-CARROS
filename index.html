@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Control de Carros - Cerámica (Nube)</title>
+  <title>Control de Carros - Cerámica</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://unpkg.com/html5-qrcode"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
@@ -20,29 +20,42 @@
     header {
       background: #1f2937;
       color: #fff;
-      padding: 14px 16px;
+      padding: 12px 14px;
       display: flex;
       flex-wrap: wrap;
-      gap: 10px;
+      gap: 8px;
       justify-content: space-between;
       align-items: center;
     }
+    .header-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .btn-refresh {
+      background: #374151;
+      color: #f9fafb;
+      padding: 6px 10px;
+      min-height: 34px;
+      font-size: 12px;
+      border-radius: 8px;
+    }
     .container {
       max-width: 1000px;
-      margin: 14px auto 28px;
-      padding: 0 12px;
+      margin: 10px auto 28px;
+      padding: 0 10px;
     }
     .card {
       background: #fff;
       border-radius: 12px;
-      padding: 16px;
-      margin-bottom: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
       box-shadow: 0 1px 3px rgba(0,0,0,.08);
     }
     .card h3 {
       margin-top: 0;
       margin-bottom: 12px;
-      font-size: 18px;
+      font-size: 17px;
     }
     .row {
       display: flex;
@@ -50,12 +63,31 @@
       gap: 10px;
       align-items: center;
     }
+    .grid-form {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .field.full {
+      grid-column: 1 / -1;
+    }
+    .field label {
+      font-size: 12px;
+      font-weight: 600;
+      color: #4b5563;
+    }
     button {
       cursor: pointer;
       border: none;
       border-radius: 10px;
-      padding: 10px 15px;
-      min-height: 42px;
+      padding: 10px 14px;
+      min-height: 44px;
       font-weight: 600;
       font-size: 14px;
       background: #2563eb;
@@ -74,13 +106,40 @@
     }
     select, input {
       padding: 9px 11px;
-      min-height: 42px;
+      min-height: 44px;
       border: 1px solid #d1d5db;
       border-radius: 10px;
-      font-size: 14px;
+      font-size: 15px;
       background: #fff;
       color: #111827;
-      max-width: 100%;
+      width: 100%;
+    }
+    .checks-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .check-chip {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: #f9fafb;
+      border: 1px solid #e5e7eb;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .check-chip.full {
+      grid-column: 1 / -1;
+    }
+    .check-chip input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      min-height: 20px;
+      margin: 0;
     }
     .table-wrap {
       width: 100%;
@@ -101,7 +160,6 @@
     }
     .pieza-row {
       display: flex;
-      flex-wrap: wrap;
       gap: 10px;
       justify-content: space-between;
       align-items: center;
@@ -109,30 +167,32 @@
       border-bottom: 1px solid #f3f4f6;
     }
     .pieza-info {
-      flex: 1 1 220px;
+      flex: 1;
       min-width: 0;
+      font-size: 14px;
     }
     .pieza-controles {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
+      flex-shrink: 0;
     }
     .badge { padding: 4px 9px; border-radius: 999px; font-size: 12px; font-weight: 700; display: inline-block; }
     .ok { background: #dcfce7; color: #166534; }
     .warn { background: #fef9c3; color: #854d0e; }
     .late { background: #fee2e2; color: #991b1b; }
-    .muted { color: #6b7280; font-size: 12px; line-height: 1.4; }
+    .muted { color: #6b7280; font-size: 12px; line-height: 1.35; }
     .status-bar {
       background: #ecfdf5;
       color: #065f46;
       border: 1px solid #a7f3d0;
-      padding: 10px 12px;
+      padding: 8px 12px;
       border-radius: 10px;
-      font-size: 13px;
-      margin-bottom: 14px;
+      font-size: 12px;
+      margin-bottom: 10px;
     }
     .status-bar.error { background: #fef2f2; color: #991b1b; border-color: #fecaca; }
-    #reader { width: 100%; max-width: 360px; margin-top: 10px; }
+    #reader { width: 100%; max-width: 360px; margin: 10px auto 0; }
     .qr-box {
       display: flex;
       flex-wrap: wrap;
@@ -145,14 +205,11 @@
       margin-top: 10px;
     }
     #qrVisual { background: #fff; padding: 10px; border: 1px solid #d1d5db; border-radius: 8px; }
+    #btnGuardar { width: 100%; padding: 14px; font-size: 16px; margin-top: 4px; }
 
     @media (max-width: 640px) {
-      .container { padding: 0 10px; margin-top: 10px; }
-      .card { padding: 14px 12px; border-radius: 10px; }
-      select, input { font-size: 16px; width: 100%; }
-      input[type="checkbox"] { width: auto; min-height: 20px; height: 20px; margin-right: 6px; }
-      .row .btn-full-mobile { width: 100%; }
-      #btnGuardar { width: 100%; padding: 13px 16px; font-size: 15px; }
+      select, input { font-size: 16px; }
+      .grid-form { grid-template-columns: 1fr; }
     }
 
     @media print {
@@ -166,13 +223,15 @@
 </head>
 <body>
   <header>
-    <div><strong>Control de Carros - Cerámica</strong></div>
-    <div class="row" id="adminSelectorBox" style="display:none;">
-      <label for="rol">Perfil:</label>
-      <select id="rol" onchange="render()">
-        <option value="operario">Operario (sin precios)</option>
-        <option value="admin" selected>Administrador (con precios y cierre)</option>
-      </select>
+    <div><strong>Control de Carros</strong></div>
+    <div class="header-actions">
+      <button class="btn-refresh" onclick="cargarDatos()">↻ Actualizar</button>
+      <div class="row" id="adminSelectorBox" style="display:none;">
+        <select id="rol" onchange="render()" style="min-height:34px; padding:4px 8px; font-size:13px; width:auto;">
+          <option value="operario">Operario</option>
+          <option value="admin" selected>Admin</option>
+        </select>
+      </div>
     </div>
   </header>
 
@@ -183,34 +242,36 @@
     <div class="card no-print">
       <h3>1. Registrar intervención en carro</h3>
       <div class="row">
-        <button class="btn-full-mobile" onclick="iniciarCamara()">Escanear QR con cámara</button>
-        <button class="secondary danger btn-full-mobile" onclick="detenerCamara()">Detener cámara</button>
-        <button class="secondary btn-full-mobile" onclick="cargarDatos()">Actualizar datos</button>
-      </div>
-      <div class="muted" style="margin-top:8px;">
-        Apunta con la cámara al QR del carro. Requiere abrir la app desde una dirección HTTPS (Vercel) para que Android permita usar la cámara.
+        <button id="btnEscanear" style="flex:1;" onclick="iniciarCamara()">📷 Escanear QR del carro</button>
+        <button id="btnDetener" class="danger" style="display:none;" onclick="detenerCamara()">Detener</button>
       </div>
       <div id="reader"></div>
 
-      <div class="row" style="margin-top:14px;">
-        <label for="carroSelect">Carro:</label>
-        <select id="carroSelect" onchange="alCambiarCarro()"></select>
+      <div class="grid-form">
+        <div class="field">
+          <label for="carroSelect">Carro</label>
+          <select id="carroSelect" onchange="alCambiarCarro()"></select>
+        </div>
 
-        <label for="centroSelect">Centro:</label>
-        <select id="centroSelect" onchange="alCambiarCentroManual()"></select>
+        <div class="field">
+          <label for="centroSelect">Centro logístico</label>
+          <select id="centroSelect" onchange="alCambiarCentroManual()"></select>
+        </div>
 
-        <label for="operarioSelect">Operario:</label>
-        <select id="operarioSelect" onchange="alCambiarOperario()"></select>
-        <input id="operarioOtroInput" placeholder="Nombre operario" style="width:160px; display:none;" />
+        <div class="field full">
+          <label for="operarioSelect">Operario</label>
+          <select id="operarioSelect" onchange="alCambiarOperario()"></select>
+          <input id="operarioOtroInput" placeholder="Escribe el nombre del operario" style="display:none; margin-top:6px;" />
+        </div>
       </div>
 
-      <div class="row" style="margin-top:14px;">
-        <label><input type="checkbox" id="tEngrase" /> Engrase</label>
-        <label><input type="checkbox" id="tPintura" /> Pintura</label>
-        <label><input type="checkbox" id="tRevision" checked /> Revisión general (+90 días)</label>
+      <div class="checks-grid">
+        <label class="check-chip"><input type="checkbox" id="tEngrase" /> Engrase</label>
+        <label class="check-chip"><input type="checkbox" id="tPintura" /> Pintura</label>
+        <label class="check-chip full"><input type="checkbox" id="tRevision" checked /> Revisión general (+90 días)</label>
       </div>
 
-      <div id="piezasList" style="margin-top:10px;"></div>
+      <div id="piezasList" style="margin-top:12px;"></div>
 
       <div style="margin-top:14px;">
         <button id="btnGuardar" onclick="guardarParte()">Guardar parte en la nube</button>
@@ -220,22 +281,19 @@
     <!-- BLOQUE 2: LISTADO DE CARROS, ALERTAS Y ETIQUETA QR REAL -->
     <div class="card">
       <h3>2. Carros, centro fijo, alertas y código QR</h3>
-      <div class="row no-print" style="margin-bottom:10px;">
-        <input id="nuevoCarroInput" placeholder="Nuevo carro (ej. 37-38)" style="width:180px;" />
-        <select id="nuevoCentroSelect"></select>
-        <button class="secondary btn-full-mobile" onclick="agregarCarro()">+ Guardar carro</button>
-        <button class="secondary btn-full-mobile" onclick="window.print()">Imprimir listado</button>
+      <div class="row no-print" id="altaCarroAdminBox" style="margin-bottom:10px; display:none;">
+        <input id="nuevoCarroInput" placeholder="Nuevo carro (ej. 37-38)" style="flex:1; min-width:140px;" />
+        <select id="nuevoCentroSelect" style="flex:1; min-width:140px;"></select>
+        <button class="secondary" onclick="agregarCarro()">+ Guardar carro</button>
+        <button class="secondary" onclick="window.print()">Imprimir</button>
       </div>
 
       <div class="qr-box no-print">
         <div id="qrVisual"></div>
-        <div style="flex:1; min-width:220px;">
-          <div><strong>Etiqueta QR real del carro seleccionado:</strong> <span id="qrTitulo">-</span></div>
+        <div style="flex:1; min-width:200px;">
+          <div><strong>Etiqueta QR:</strong> <span id="qrTitulo">-</span></div>
           <div class="muted" id="qrPayload" style="margin:4px 0 10px;">-</div>
-          <div class="row">
-            <button class="secondary btn-full-mobile" onclick="descargarQR()">Descargar QR (PNG)</button>
-          </div>
-          <div class="muted" style="margin-top:6px;">Este código QR es estándar y lo lee directamente la cámara del móvil Android.</div>
+          <button class="secondary" onclick="descargarQR()">Descargar QR (PNG)</button>
         </div>
       </div>
 
@@ -260,15 +318,23 @@
     <div class="card no-print" id="adminCard" style="display:none;">
       <h3>3. Cierre mensual y material utilizado (Solo Admin)</h3>
       <p class="muted">Filtra por fechas (por defecto del 21 del mes anterior al 20 del mes actual) y por centro logístico.</p>
-      <div class="row" style="margin-bottom:10px;">
-        <label for="fDesde">Desde:</label><input type="date" id="fDesde" onchange="cargarCierre()" />
-        <label for="fHasta">Hasta:</label><input type="date" id="fHasta" onchange="cargarCierre()" />
-        <label for="fCentro">Centro:</label>
-        <select id="fCentro" onchange="cargarCierre()">
-          <option value="TODOS">Todos los centros</option>
-        </select>
-        <button class="secondary btn-full-mobile" onclick="exportarCSV()">Descargar CSV para albarán</button>
+      <div class="grid-form" style="margin-bottom:10px;">
+        <div class="field">
+          <label for="fDesde">Desde</label>
+          <input type="date" id="fDesde" onchange="cargarCierre()" />
+        </div>
+        <div class="field">
+          <label for="fHasta">Hasta</label>
+          <input type="date" id="fHasta" onchange="cargarCierre()" />
+        </div>
+        <div class="field full">
+          <label for="fCentro">Centro</label>
+          <select id="fCentro" onchange="cargarCierre()">
+            <option value="TODOS">Todos los centros</option>
+          </select>
+        </div>
       </div>
+      <button class="secondary" style="width:100%; margin-bottom:10px;" onclick="exportarCSV()">Descargar CSV para albarán</button>
       <div class="table-wrap">
         <table>
           <thead>
@@ -291,11 +357,11 @@
     const SUPABASE_KEY = "sb_publishable_QHwCzAa_qp7Vsf_5N7oOfg_AYgAuVQT";
     const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-    // EDITA AQUÍ LA LISTA DE OPERARIOS QUE PODRÁ ELEGIR EL USUARIO
+    // EDITA AQUÍ LA LISTA DE OPERARIOS
     const OPERARIOS = [
-      "Adolfo",
-      "Jose Luis",
-      "Jorge",
+      "Operario 1",
+      "Operario 2",
+      "Operario 3",
       "Operario 4"
     ];
 
@@ -348,7 +414,7 @@
       const sel = document.getElementById("operarioSelect");
       const inputOtro = document.getElementById("operarioOtroInput");
       if (sel.value === "__OTRO__") {
-        inputOtro.style.display = "inline-block";
+        inputOtro.style.display = "block";
         inputOtro.focus();
       } else {
         inputOtro.style.display = "none";
@@ -395,7 +461,7 @@
 
     async function cargarDatos() {
       try {
-        setStatus("Cargando datos desde Supabase...");
+        setStatus("Cargando datos...");
         const [resCentros, resCarros, resPiezas] = await Promise.all([
           db.from("centros").select("*").order("id"),
           db.from("carros").select("*").order("id"),
@@ -413,11 +479,11 @@
         if (Object.keys(cantTemp).length === 0) resetCantTemp();
         render();
         await cargarCierre();
-        setStatus(`Conectado a la nube · ${carros.length} carros y ${piezas.length} piezas cargadas.`);
+        setStatus(`Conectado · ${carros.length} carros y ${piezas.length} piezas cargadas.`);
       } catch (err) {
         if (centros.length === 0) centros = CENTROS_RESPALDO;
         render();
-        setStatus("Error al cargar datos de Supabase (revisa conexión o permisos): " + (err.message || err), true);
+        setStatus("Error al cargar datos: " + (err.message || err), true);
       }
     }
 
@@ -456,13 +522,13 @@
       }
 
       const payload = `CARRO:${carroId}|CENTRO:${centroMostrar}`;
-      document.getElementById("qrTitulo").textContent = `Carro ${carroId} (${centroMostrar || "sin centro"})`;
+      document.getElementById("qrTitulo").textContent = `Carro ${carroId} (${centroMostrar || "Sin centro"})`;
       document.getElementById("qrPayload").textContent = payload;
 
       new QRCode(cont, {
         text: payload,
-        width: 150,
-        height: 150,
+        width: 140,
+        height: 140,
         correctLevel: QRCode.CorrectLevel.M
       });
     }
@@ -500,7 +566,7 @@
         await detenerCamara();
         setStatus(`QR detectado: Carro ${carro.id} (${obtenerCentroActivo()}).`);
       } else {
-        alert(`El carro "${carroId}" (${centro || "sin centro"}) no está dado de alta todavía. Puedes añadirlo en el bloque 2.`);
+        alert(`El carro "${carroId}" (${centro || "sin centro"}) no está dado de alta todavía.`);
       }
     }
 
@@ -511,6 +577,7 @@
       }
       if (!html5QrCode) html5QrCode = new Html5Qrcode("reader");
       try {
+        document.getElementById("btnDetener").style.display = "inline-block";
         await html5QrCode.start(
           { facingMode: "environment" },
           { fps: 10, qrbox: { width: 220, height: 220 } },
@@ -518,7 +585,8 @@
           () => {}
         );
       } catch (err) {
-        alert("No se pudo abrir la cámara: " + err + ". Asegúrate de abrir la página desde HTTPS (Vercel) y dar permiso de cámara.");
+        document.getElementById("btnDetener").style.display = "none";
+        alert("No se pudo abrir la cámara: " + err);
       }
     }
 
@@ -526,6 +594,7 @@
       if (html5QrCode && html5QrCode.isScanning) {
         await html5QrCode.stop();
       }
+      document.getElementById("btnDetener").style.display = "none";
     }
 
     async function agregarCarro() {
@@ -629,7 +698,7 @@
           </div>
           <div class="pieza-controles">
             <button class="qty secondary" onclick="cambiarCant('${p.id}', -1)">-</button>
-            <span style="min-width:28px; text-align:center; font-weight:700; font-size:16px;">${cantTemp[p.id] || 0}</span>
+            <span style="min-width:26px; text-align:center; font-weight:700; font-size:16px;">${cantTemp[p.id] || 0}</span>
             <button class="qty" onclick="cambiarCant('${p.id}', 1)">+</button>
           </div>
         </div>
@@ -648,6 +717,7 @@
     async function cargarCierre() {
       const adminActivo = esModoAdmin();
       document.getElementById("adminCard").style.display = adminActivo ? "block" : "none";
+      document.getElementById("altaCarroAdminBox").style.display = adminActivo ? "flex" : "none";
       if (!adminActivo) return;
 
       const desde = document.getElementById("fDesde").value;
@@ -726,7 +796,7 @@
       const selCarro = document.getElementById("carroSelect");
       const actualCarro = selCarro.value;
       if (carros.length > 0) {
-        selCarro.innerHTML = carros.map(c => `<option value="${c.id}">${c.id} (${c.centro_id})</option>`).join("");
+        selCarro.innerHTML = carros.map(c => `<option value="${c.id}">${c.id} (${c.centro_id || "Sin centro"})</option>`).join("");
         if (actualCarro && carros.some(c => c.id === actualCarro)) {
           selCarro.value = actualCarro;
         }
@@ -762,7 +832,7 @@
       document.getElementById("carrosBody").innerHTML = carros.map(c => `
         <tr>
           <td><strong>${c.id}</strong></td>
-          <td>${c.centro_id}</td>
+          <td>${c.centro_id || "Sin centro"}</td>
           <td>${c.ultima_revision || "-"}</td>
           <td>${c.proxima_alerta || "-"}</td>
           <td>${estadoCarro(c.proxima_alerta)}</td>
