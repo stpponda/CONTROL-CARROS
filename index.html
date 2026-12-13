@@ -85,9 +85,13 @@
       </div>
 
       <div class="row" style="margin-top:12px;">
-        <label><input type="checkbox" id="tEngrase" /> Engrase</label>
-        <label><input type="checkbox" id="tPintura" /> Pintura</label>
-        <label><input type="checkbox" id="tRevision" checked /> Revisión general (+90 días)</label>
+        <<label><input type="checkbox" id="tRevision" checked /> Revisión general</label>
+<span id="cicloAdminBox" style="display:none; align-items:center; gap:6px;">
+  <label for="cicloDiasInput">Próxima alerta en:</label>
+  <input type="number" id="cicloDiasInput" value="90" min="1" style="width:80px;" />
+  <span>días</span>
+</span>
+</label>
       </div>
 
       <div id="piezasList" style="margin-top:10px;"></div>
@@ -315,7 +319,7 @@
       if (!id) return alert("Escribe un número de carro (ej. 37-38).");
 
       const hoyStr = new Date().toISOString().slice(0, 10);
-      const proxStr = new Date(Date.now() + CICLO_DIAS * 86400000).toISOString().slice(0, 10);
+      const proxStr = new Date(Date.now() + (parseInt(document.getElementById("cicloDiasInput").value, 10) || CICLO_DIAS) * 86400000).toISOString().slice(0, 10);
 
       const { error } = await db.from("carros").upsert({
         id,
@@ -339,9 +343,11 @@
       if (!carro) return alert("Selecciona un carro válido.");
 
       const operario = document.getElementById("operarioInput").value.trim() || "Sin nombre";
-      const engrase = document.getElementById("tEngrase").checked;
-      const pintura = document.getElementById("tPintura").checked;
+            const engrase = false;
+      const pintura = false;
       const revision_general = document.getElementById("tRevision").checked;
+      const diasCiclo = parseInt(document.getElementById("cicloDiasInput").value, 10) || CICLO_DIAS;
+
       const hoyStr = new Date().toISOString().slice(0, 10);
 
       btn.disabled = true;
@@ -375,14 +381,15 @@
           if (errItems) throw errItems;
         }
 
-        if (revision_general) {
-          const proxStr = new Date(Date.now() + CICLO_DIAS * 86400000).toISOString().slice(0, 10);
+                if (revision_general) {
+          const proxStr = new Date(Date.now() + diasCiclo * 86400000).toISOString().slice(0, 10);
           const { error: errCarro } = await db
             .from("carros")
             .update({ ultima_revision: hoyStr, proxima_alerta: proxStr })
             .eq("id", carro.id);
           if (errCarro) throw errCarro;
         }
+
 
         resetCantTemp();
         await cargarDatos();
@@ -543,6 +550,7 @@
       if (cajaQR) cajaQR.style.display = "none";
     } else {
       selectRol.value = "admin";
+document.getElementById("cicloAdminBox").style.display = "inline-flex";
     }
 
     const selCarroEl = document.getElementById("carroSelect");
