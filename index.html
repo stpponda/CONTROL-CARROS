@@ -107,6 +107,7 @@
     <!-- BLOQUE 2: LISTADO DE CARROS, ALERTAS Y ETIQUETA QR REAL -->
     <div class="card">
 <h3>2. Estado y revisiones de los carros</h3>
+<div class="muted" style="margin-bottom:8px;"><span style="color:#16a34a;">●</span> Al día &nbsp;&nbsp; <span style="color:#eab308;">●</span> Próxima &nbsp;&nbsp; <span style="color:#dc2626;">●</span> Vencida</div>
       <div class="row no-print" style="margin-bottom:10px;">
         <input id="nuevoCarroInput" placeholder="Nuevo carro (ej. 37-38)" style="width:170px;" />
         <select id="nuevoCentroSelect"></select>
@@ -457,6 +458,13 @@
 
 
     function estadoCarro(alertaStr) {
+      if (!alertaStr) return '<span title="Sin fecha" style="color:#9ca3af;font-size:18px;">●</span>';
+      const hoy = new Date().toISOString().slice(0, 10);
+      if (alertaStr < hoy) return '<span title="Vencida" style="color:#dc2626;font-size:18px;">●</span>';
+      const diffDias = (new Date(alertaStr) - new Date(hoy)) / 86400000;
+      if (diffDias <= AVISO_DIAS) return '<span title="Próxima" style="color:#eab308;font-size:18px;">●</span>';
+      return '<span title="Al día" style="color:#16a34a;font-size:18px;">●</span>';
+    }
       if (!alertaStr) return `<span class="badge ok">Sin fecha</span>`;
       const hoy = new Date().toISOString().slice(0, 10);
       if (alertaStr < hoy) return `<span class="badge late">Vencida</span>`;
