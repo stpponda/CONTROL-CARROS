@@ -114,6 +114,7 @@
           <div class="muted" id="qrPayload" style="margin:4px 0 10px;">-</div>
           <div class="row">
             <button class="secondary" onclick="descargarQR()">Descargar QR (PNG)</button>
+<button class="secondary" onclick="imprimirTodosQR()">Imprimir todos los QR (Lote)</button>
           </div>
           <div class="muted" style="margin-top:6px;">Este código QR es estándar y lo lee directamente la cámara del móvil Android.</div>
         </div>
@@ -553,6 +554,29 @@
       });
     }
 
+    function imprimirTodosQR() {
+      if (!carros.length) return alert("No hay carros cargados.");
+      const win = window.open("", "_blank");
+      const doc = win.document;
+      doc.write("<!DOCTYPE html><html><head><title>Etiquetas QR Carros</title><style>");
+      doc.write("body{font-family:sans-serif;margin:12mm;} .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10mm;} ");
+      doc.write(".etiqueta{border:1px solid #333;border-radius:8px;padding:8px;text-align:center;page-break-inside:avoid;} ");
+      doc.write(".qr-item{display:inline-block;margin:6px auto;} .titulo{font-size:16px;font-weight:bold;} .centro{font-size:13px;color:#333;}");
+      doc.write("</style></head><body><div class='grid' id='lote'></div></body></html>");
+      doc.close();
+      const grid = doc.getElementById("lote");
+      carros.forEach(c => {
+        const card = doc.createElement("div");
+        card.className = "etiqueta";
+        const qrDiv = doc.createElement("div");
+        qrDiv.className = "qr-item";
+        card.innerHTML = "<div class='titulo'>CARRO " + c.id + "</div><div class='centro'>" + (c.centro_id || "SIN CENTRO") + "</div>";
+        card.insertBefore(qrDiv, card.firstChild);
+        grid.appendChild(card);
+        new QRCode(qrDiv, { text: "CARRO:" + c.id + "|CENTRO:" + (c.centro_id || ""), width: 120, height: 120, correctLevel: QRCode.CorrectLevel.M });
+      });
+      setTimeout(() => win.print(), 500);
+    }
 
     initFechas();
     cargarDatos();
