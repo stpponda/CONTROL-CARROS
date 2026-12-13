@@ -132,7 +132,8 @@
             <th>Última revisión</th>
             <th>Próxima alerta</th>
             <th>Estado</th>
-            <th class="no-print">QR</th>
+            <th class="no-print" id="thColQR">QR</th>
+
           </tr>
         </thead>
         <tbody id="carrosBody"></tbody>
@@ -507,7 +508,8 @@
     function render() {
       const selCarro = document.getElementById("carroSelect");
       const actualCarro = selCarro.value;
-      selCarro.innerHTML = carros.map(c => `<option value="${c.id}">${c.id} (${c.centro_id})</option>`).join("");
+      selCarro.innerHTML = carros.map(c => `<option value="${c.id}">${c.id}</option>`).join("");
+
       if (actualCarro && carros.some(c => c.id === actualCarro)) selCarro.value = actualCarro;
 
       const carroActivo = carros.find(c => c.id === selCarro.value);
@@ -527,7 +529,22 @@
       renderPiezas();
       actualizarQR();
 
+         const thQR = document.getElementById("thColQR");
+      if (thQR) thQR.style.display = esAdmin ? "" : "none";
+
       document.getElementById("carrosBody").innerHTML = carros.map(c => `
+        <tr>
+          <td><strong>${c.id}</strong></td>
+          <td>${c.centro_id || "-"}</td>
+          <td>${esAdmin
+            ? `<input type="date" value="${c.ultima_revision || ""}" onchange="cambiarFechaRevision('${c.id}', this.value)" style="min-height:36px; padding:4px 8px; font-size:13px; width:auto;" />`
+            : (c.ultima_revision || "-")}</td>
+          <td>${c.proxima_alerta || "-"}</td>
+          <td>${estadoCarro(c.proxima_alerta)}</td>
+          ${esAdmin ? `<td class="no-print"><button class="secondary" style="min-height:36px; padding:6px 10px;" onclick="document.getElementById('carroSelect').value='${c.id}'; render();">Ver QR</button></td>` : ""}
+        </tr>
+      `).join("");
+
         <tr>
           <td><strong>${c.id}</strong></td>
           <td>${c.centro_id}</td>
@@ -584,6 +601,24 @@ document.getElementById("cicloAdminBox").style.display = "inline-flex";
         new QRCode(qrDiv, { text: "CARRO:" + c.id + "|CENTRO:" + (c.centro_id || ""), width: 120, height: 120, correctLevel: QRCode.CorrectLevel.M });
       });
       setTimeout(() => win.print(), 500);
+    }
+    async function cambiarFechaRevision(carroId, nuevaFecha) {
+      if (!nuevaFecha) return;
+      const dias = parseInt(document.getElementById("cicloDiasInput").value, 10) || CICLO_DIAS;
+      const baseMs = new Date(nuevaFecha + "T12:00:00").getTime();
+      const nuevaAlerta = new Date(baseMs + dias * 86400000).toISOString().slice(0, 10);
+
+      const { error } = await db
+        .from("carros")
+        .update({ ultima_revision: nuevaFecha, proxima_alerta: nuevaAlerta })
+        .eq("id", carroId);
+
+      if (error) {
+        alert("Error al actualizar fecha: " + error.message);
+      } else {
+        setStatus("Fecha actualizada para el carro " + carroId + " (Próxima alerta: " + nuevaAlerta + ").");
+        await cargarDatos();
+      }
     }
 
     initFechas();
