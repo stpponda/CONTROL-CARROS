@@ -75,7 +75,13 @@
         <span id="centroBadge" class="pill">-</span>
 
         <label>Operario:</label>
-        <input id="operarioInput" value="Operario 1" style="width:140px;" />
+        <select id="operarioInput">
+  <option value="Adolfo">Adolfo</option>
+  <option value="Jose Luis">Jose Luis</option>
+  <option value="Jorge">Jorge</option>
+  <option value="Operario 4">Operario 4</option>
+</select>
+
       </div>
 
       <div class="row" style="margin-top:12px;">
@@ -526,15 +532,27 @@
 
       cargarCierre();
     }
-    const esModoAdmin = new URLSearchParams(window.location.search).get("admin") === "1";
+        const esModoAdmin = new URLSearchParams(window.location.search).get("admin") === "1";
     const selectRol = document.getElementById("rol");
+    const cajaQR = document.querySelector(".qr-box");
     if (!esModoAdmin) {
       selectRol.value = "operario";
       selectRol.parentElement.style.display = "none";
       document.getElementById("nuevoCarroInput").parentElement.style.display = "none";
+      if (cajaQR) cajaQR.style.display = "none";
     } else {
       selectRol.value = "admin";
     }
+
+    const selCarroEl = document.getElementById("carroSelect");
+    if (selCarroEl) {
+      selCarroEl.addEventListener("change", () => {
+        const c = carros.find(x => x.id === selCarroEl.value);
+        const badge = document.getElementById("centroBadge");
+        if (badge && c) badge.textContent = c.centro_id || "Sin centro";
+      });
+    }
+
 
     initFechas();
     cargarDatos();
