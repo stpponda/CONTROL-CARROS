@@ -229,6 +229,7 @@
         centros = resCentros.data || [];
         carros = resCarros.data || [];
         piezas = resPiezas.data || [];
+        piezas.sort((a, b) => (a.nombre || "").localeCompare(b.nombre || "", "es"));
 
         if (Object.keys(cantTemp).length === 0) resetCantTemp();
         render();
@@ -571,7 +572,20 @@
       const thQR = document.getElementById("thColQR");
       if (thQR) thQR.style.display = esAdmin ? "" : "none";
 
-      document.getElementById("carrosBody").innerHTML = carros.map(c =>
+      const hoyStr = new Date().toISOString().slice(0, 10);
+      const prioridadCarro = (c) => {
+        if (!c.proxima_alerta) return 3;
+        if (c.proxima_alerta < hoyStr) return 1;
+        const diff = (new Date(c.proxima_alerta) - new Date(hoyStr)) / 86400000;
+        return diff <= AVISO_DIAS ? 2 : 3;
+      };
+      const carrosOrdenados = [...carros].sort((a, b) => {
+        const pA = prioridadCarro(a), pB = prioridadCarro(b);
+        if (pA !== pB) return pA - pB;
+        return (a.proxima_alerta || "").localeCompare(b.proxima_alerta || "") || a.id.localeCompare(b.id);
+      });
+
+      document.getElementById("carrosBody").innerHTML = carrosOrdenados.map(c =>
         '<tr>' +
           '<td><strong>' + c.id + '</strong></td>' +
           '<td>' + (c.centro_id || '-') + '</td>' +
