@@ -85,7 +85,7 @@
       </div>
 
       <div class="row" style="margin-top:12px;">
-        <<label><input type="checkbox" id="tRevision" checked /> Revisión general</label>
+        <label><input type="checkbox" id="tRevision" checked /> Revisión general</label>
 <span id="cicloAdminBox" style="display:none; align-items:center; gap:6px;">
   <label for="cicloDiasInput">Próxima alerta en:</label>
   <input type="number" id="cicloDiasInput" value="90" min="1" style="width:80px;" />
@@ -506,57 +506,51 @@
     }
 
     function render() {
+      const esAdmin = document.getElementById("rol").value === "admin";
+      document.getElementById("adminCard").style.display = esAdmin ? "block" : "none";
+
       const selCarro = document.getElementById("carroSelect");
       const actualCarro = selCarro.value;
-      selCarro.innerHTML = carros.map(c => `<option value="${c.id}">${c.id}</option>`).join("");
-
+      selCarro.innerHTML = carros.map(c => '<option value="' + c.id + '">' + c.id + '</option>').join("");
       if (actualCarro && carros.some(c => c.id === actualCarro)) selCarro.value = actualCarro;
 
       const carroActivo = carros.find(c => c.id === selCarro.value);
-      document.getElementById("centroBadge").textContent = carroActivo ? carroActivo.centro_id : "-";
+      const badge = document.getElementById("centroBadge");
+      if (badge) badge.textContent = (carroActivo && carroActivo.centro_id) ? carroActivo.centro_id : "-";
 
       const nuevoCentroSel = document.getElementById("nuevoCentroSelect");
       const actualNuevoCentro = nuevoCentroSel.value;
-      nuevoCentroSel.innerHTML = centros.map(ct => `<option value="${ct.id}">${ct.nombre}</option>`).join("");
+      nuevoCentroSel.innerHTML = centros.map(ct => '<option value="' + ct.id + '">' + ct.nombre + '</option>').join("");
       if (actualNuevoCentro && centros.some(c => c.id === actualNuevoCentro)) nuevoCentroSel.value = actualNuevoCentro;
 
       const fCentro = document.getElementById("fCentro");
       const actualFCentro = fCentro.value;
-      fCentro.innerHTML = `<option value="TODOS">Todos los centros</option>` +
-        centros.map(ct => `<option value="${ct.id}">${ct.nombre}</option>`).join("");
+      fCentro.innerHTML = '<option value="TODOS">Todos los centros</option>' +
+        centros.map(ct => '<option value="' + ct.id + '">' + ct.nombre + '</option>').join("");
       if (actualFCentro) fCentro.value = actualFCentro;
 
       renderPiezas();
       actualizarQR();
 
-         const thQR = document.getElementById("thColQR");
+      const thQR = document.getElementById("thColQR");
       if (thQR) thQR.style.display = esAdmin ? "" : "none";
 
-      document.getElementById("carrosBody").innerHTML = carros.map(c => `
-        <tr>
-          <td><strong>${c.id}</strong></td>
-          <td>${c.centro_id || "-"}</td>
-          <td>${esAdmin
-            ? `<input type="date" value="${c.ultima_revision || ""}" onchange="cambiarFechaRevision('${c.id}', this.value)" style="min-height:36px; padding:4px 8px; font-size:13px; width:auto;" />`
-            : (c.ultima_revision || "-")}</td>
-          <td>${c.proxima_alerta || "-"}</td>
-          <td>${estadoCarro(c.proxima_alerta)}</td>
-          ${esAdmin ? `<td class="no-print"><button class="secondary" style="min-height:36px; padding:6px 10px;" onclick="document.getElementById('carroSelect').value='${c.id}'; render();">Ver QR</button></td>` : ""}
-        </tr>
-      `).join("");
-
-        <tr>
-          <td><strong>${c.id}</strong></td>
-          <td>${c.centro_id}</td>
-          <td>${c.ultima_revision || "-"}</td>
-          <td>${c.proxima_alerta || "-"}</td>
-          <td>${estadoCarro(c.proxima_alerta)}</td>
-          <td class="no-print"><button class="secondary" onclick="document.getElementById('carroSelect').value='${c.id}'; render();">Ver QR</button></td>
-        </tr>
-      `).join("");
+      document.getElementById("carrosBody").innerHTML = carros.map(c =>
+        '<tr>' +
+          '<td><strong>' + c.id + '</strong></td>' +
+          '<td>' + (c.centro_id || '-') + '</td>' +
+          '<td>' + (esAdmin
+            ? '<input type="date" value="' + (c.ultima_revision || '') + '" onchange="cambiarFechaRevision(\'' + c.id + '\', this.value)" style="min-height:36px;padding:4px 8px;font-size:13px;width:auto;" />'
+            : (c.ultima_revision || '-')) + '</td>' +
+          '<td>' + (c.proxima_alerta || '-') + '</td>' +
+          '<td>' + estadoCarro(c.proxima_alerta) + '</td>' +
+          (esAdmin ? '<td class="no-print"><button class="secondary" style="min-height:36px;padding:6px 10px;" onclick="document.getElementById(\'carroSelect\').value=\'' + c.id + '\';render();">Ver QR</button></td>' : '') +
+        '</tr>'
+      ).join("");
 
       cargarCierre();
     }
+
         const esModoAdmin = new URLSearchParams(window.location.search).get("admin") === "1";
     const selectRol = document.getElementById("rol");
     const cajaQR = document.querySelector(".qr-box");
