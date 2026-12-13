@@ -288,7 +288,7 @@
         <button class="secondary" onclick="window.print()">Imprimir</button>
       </div>
 
-      <div class="qr-box no-print">
+      <div class="qr-box no-print" id="qrAdminBox" style="display:none;">
         <div id="qrVisual"></div>
         <div style="flex:1; min-width:200px;">
           <div><strong>Etiqueta QR:</strong> <span id="qrTitulo">-</span></div>
@@ -359,10 +359,9 @@
 
     // EDITA AQUÍ LA LISTA DE OPERARIOS
     const OPERARIOS = [
-      "Operario 1",
-      "Operario 2",
-      "Operario 3",
-      "Operario 4"
+      "Adolfo",
+      "Jose Luis",
+      "Jorge"
     ];
 
     const CENTROS_RESPALDO = [
@@ -510,6 +509,11 @@
     }
 
     function actualizarQR() {
+      const adminActivo = esModoAdmin();
+      const qrBox = document.getElementById("qrAdminBox");
+      qrBox.style.display = adminActivo ? "flex" : "none";
+      if (!adminActivo) return;
+
       const carroId = document.getElementById("carroSelect").value;
       const carro = carros.find(c => c.id === carroId);
       const centroMostrar = obtenerCentroActivo() || (carro ? carro.centro_id : "");
@@ -779,74 +783,3 @@
 
       let csv = "Codigo;Concepto;Unidades;PrecioUnitario;Subtotal\n";
       piezas.forEach(p => {
-        const uds = totalesCierre[p.id] || 0;
-        const precio = Number(p.precio_unitario || 0);
-        csv += `${p.codigo_empresa};"${p.nombre}";${uds};${precio.toFixed(2)};${(uds * precio).toFixed(2)}\n`;
-      });
-
-      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `albaran_${centroFiltro}_${desde}_a_${hasta}.csv`;
-      a.click();
-    }
-
-    function render() {
-      const selCarro = document.getElementById("carroSelect");
-      const actualCarro = selCarro.value;
-      if (carros.length > 0) {
-        selCarro.innerHTML = carros.map(c => `<option value="${c.id}">${c.id} (${c.centro_id || "Sin centro"})</option>`).join("");
-        if (actualCarro && carros.some(c => c.id === actualCarro)) {
-          selCarro.value = actualCarro;
-        }
-      } else {
-        selCarro.innerHTML = `<option value="">Sin carros cargados</option>`;
-      }
-
-      const carroActivo = carros.find(c => c.id === selCarro.value);
-      const opcionesCentro = centros.map(ct => `<option value="${ct.id}">${ct.nombre || ct.id}</option>`).join("");
-
-      const selCentro = document.getElementById("centroSelect");
-      selCentro.innerHTML = opcionesCentro || `<option value="">Sin centros</option>`;
-      const centroDeseado = centroElegidoManual || (carroActivo ? carroActivo.centro_id : "") || (centros[0] ? centros[0].id : "");
-      if (centroDeseado && [...selCentro.options].some(o => o.value === centroDeseado)) {
-        selCentro.value = centroDeseado;
-      }
-
-      const nuevoCentroSel = document.getElementById("nuevoCentroSelect");
-      const actualNuevoCentro = nuevoCentroSel.value;
-      nuevoCentroSel.innerHTML = opcionesCentro;
-      if (actualNuevoCentro && [...nuevoCentroSel.options].some(o => o.value === actualNuevoCentro)) {
-        nuevoCentroSel.value = actualNuevoCentro;
-      }
-
-      const fCentro = document.getElementById("fCentro");
-      const actualFCentro = fCentro.value;
-      fCentro.innerHTML = `<option value="TODOS">Todos los centros</option>` + opcionesCentro;
-      if (actualFCentro) fCentro.value = actualFCentro;
-
-      renderPiezas();
-      actualizarQR();
-
-      document.getElementById("carrosBody").innerHTML = carros.map(c => `
-        <tr>
-          <td><strong>${c.id}</strong></td>
-          <td>${c.centro_id || "Sin centro"}</td>
-          <td>${c.ultima_revision || "-"}</td>
-          <td>${c.proxima_alerta || "-"}</td>
-          <td>${estadoCarro(c.proxima_alerta)}</td>
-          <td class="no-print"><button class="secondary" onclick="document.getElementById('carroSelect').value='${c.id}'; alCambiarCarro();">Ver QR</button></td>
-        </tr>
-      `).join("");
-
-      cargarCierre();
-    }
-
-    configurarAccesoInicial();
-    initOperarios();
-    initFechas();
-    cargarDatos();
-  </script>
-</body>
-</html>
