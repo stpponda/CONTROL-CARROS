@@ -43,7 +43,7 @@
 </head>
 <body>
   <header>
-    <div><strong>Control de Carros - Cerámica</strong></div>
+    <div><strong>Control de Carros - STN</strong></div>
     <div class="row">
       <label for="rol">Perfil:</label>
       <select id="rol" onchange="render()">
@@ -416,22 +416,44 @@
       }
     }
 
+        function agregarPiezaSel() {
+      const id = document.getElementById("selPiezaNueva").value;
+      const cant = parseInt(document.getElementById("cantPiezaNueva").value, 10) || 1;
+      if (!id || cant <= 0) return;
+      cantTemp[id] = (cantTemp[id] || 0) + cant;
+      document.getElementById("cantPiezaNueva").value = 1;
+      renderPiezas();
+    }
+
     function renderPiezas() {
       const esAdmin = document.getElementById("rol").value === "admin";
-      document.getElementById("piezasList").innerHTML = piezas.map(p => `
-        <div class="row" style="justify-content:space-between; padding:7px 0; border-bottom:1px solid #f3f4f6;">
-          <div style="max-width:72%;">
-            <strong>${p.nombre}</strong> <span class="muted">(${p.codigo_empresa})</span>
-            ${esAdmin ? `<span style="margin-left:8px; color:#047857; font-weight:700;">[${Number(p.precio_unitario).toFixed(2)} €]</span>` : ""}
-          </div>
-          <div class="row">
-            <button class="qty secondary" onclick="cambiarCant('${p.id}', -1)">-</button>
-            <span style="min-width:24px; text-align:center; font-weight:700;">${cantTemp[p.id] || 0}</span>
-            <button class="qty" onclick="cambiarCant('${p.id}', 1)">+</button>
-          </div>
-        </div>
-      `).join("");
+      const cont = document.getElementById("piezasList");
+      const usadas = piezas.filter(p => (cantTemp[p.id] || 0) > 0);
+
+      let html = '<div style="background:#f9fafb;padding:10px;border-radius:10px;border:1px solid #e5e7eb;margin-top:8px;">' +
+        '<label style="font-size:12px;font-weight:700;color:#4b5563;display:block;margin-bottom:6px;">MATERIAL UTILIZADO:</label>' +
+        '<select id="selPiezaNueva" style="margin-bottom:8px;font-size:14px;">' +
+        piezas.map(p => '<option value="' + p.id + '">' + p.nombre.toUpperCase() + '</option>').join("") +
+        '</select>' +
+        '<div style="display:flex;gap:8px;align-items:center;">' +
+        '<input type="number" id="cantPiezaNueva" value="1" min="1" style="width:80px;text-align:center;" />' +
+        '<button type="button" class="secondary" style="flex:1;" onclick="agregarPiezaSel()">+ Añadir material</button>' +
+        '</div></div>';
+
+      if (usadas.length > 0) {
+        html += '<div style="margin-top:10px;">' + usadas.map(p =>
+          '<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 4px;border-bottom:1px solid #e5e7eb;font-size:13px;">' +
+          '<div style="flex:1;padding-right:8px;"><strong>' + cantTemp[p.id] + 'x</strong> ' + p.nombre.toUpperCase() +
+          (esAdmin ? ' <span style="color:#047857;font-weight:700;">(' + (cantTemp[p.id] * Number(p.precio_unitario)).toFixed(2) + ' €)</span>' : '') +
+          '</div>' +
+          '<button type="button" class="danger" style="min-height:32px;padding:4px 10px;font-size:12px;" onclick="cantTemp[\'' + p.id + '\']=0;renderPiezas();">Quitar</button>' +
+          '</div>'
+        ).join("") + '</div>';
+      }
+
+      cont.innerHTML = html;
     }
+
 
     function estadoCarro(alertaStr) {
       if (!alertaStr) return `<span class="badge ok">Sin fecha</span>`;
