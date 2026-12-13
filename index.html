@@ -465,14 +465,7 @@
       if (diffDias <= AVISO_DIAS) return '<span title="Próxima" style="color:#eab308;font-size:18px;">●</span>';
       return '<span title="Al día" style="color:#16a34a;font-size:18px;">●</span>';
     }
-      if (!alertaStr) return `<span class="badge ok">Sin fecha</span>`;
-      const hoy = new Date().toISOString().slice(0, 10);
-      if (alertaStr < hoy) return `<span class="badge late">Vencida</span>`;
-      const diffDias = (new Date(alertaStr) - new Date(hoy)) / (1000 * 60 * 60 * 24);
-      if (diffDias <= AVISO_DIAS) return `<span class="badge warn">Próxima</span>`;
-      return `<span class="badge ok">Al día</span>`;
-    }
-
+     
     async function cargarCierre() {
       const esAdmin = document.getElementById("rol").value === "admin";
       document.getElementById("adminCard").style.display = esAdmin ? "block" : "none";
