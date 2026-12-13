@@ -86,17 +86,16 @@
 
       </div>
 
-      <div class="row" style="margin-top:12px;">
-       <span><strong>Revisión general:</strong></span>
-<label><input type="radio" name="revGeneral" id="revSi" /> Sí</label>
-<label><input type="radio" name="revGeneral" id="revNo" /> No</label>
-<span id="cicloAdminBox" style="display:none; align-items:center; gap:6px;">
-  <label for="cicloDiasInput">Próxima alerta en:</label>
-  <input type="number" id="cicloDiasInput" value="90" min="1" style="width:80px;" />
-  <span>días</span>
-</span>
-</label>
-      </div>
+    <div class="row" style="margin-top:12px; gap:8px;">
+      <span style="font-size:14px;"><strong>Revisión general:</strong></span>
+      <label style="font-size:14px;"><input type="radio" name="revGeneral" id="revSi" /> Sí</label>
+      <label style="font-size:14px;"><input type="radio" name="revGeneral" id="revNo" /> No</label>
+      <span id="cicloAdminBox" style="display:none; align-items:center; gap:6px; font-size:14px;">
+        <label for="cicloDiasInput">Próxima alerta en:</label>
+        <input type="number" id="cicloDiasInput" value="90" min="1" style="width:70px; min-height:36px; padding:4px 6px;" />
+        <span>días</span>
+      </span>
+    </div>
 
       <div id="piezasList" style="margin-top:10px;"></div>
 
@@ -191,6 +190,7 @@
       const el = document.getElementById("statusBar");
       el.textContent = texto;
       el.className = esError ? "status-bar error no-print" : "status-bar no-print";
+      el.style.display = (esError || esModoAdmin) ? "block" : "none";
     }
 
     function initFechas() {
