@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Control de Carros - Cerámica (Nube)</title>
+  <title>Control de Carros - STN (Nube)</title>
+<link rel="manifest" href="/manifest.json" /> en tu index.html
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://unpkg.com/html5-qrcode"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
@@ -60,11 +61,11 @@
       <h3>1. Registrar intervención en carro</h3>
       <div class="row">
         <button onclick="iniciarCamara()">Escanear QR con cámara</button>
-        <button class="secondary danger" onclick="detenerCamara()">Detener cámara</button>
+<button id="btnDetener" class="secondary danger" style="display:none;" onclick="detenerCamara()">Detener cámara</button>
         <button class="secondary" onclick="cargarDatos()">Actualizar datos</button>
       </div>
       <div class="muted" style="margin-top:6px;">
-        Apunta con la cámara al QR del carro. Requiere abrir la app desde una dirección HTTPS (Vercel) para que Android permita usar la cámara.
+        
       </div>
       <div id="reader"></div>
 
