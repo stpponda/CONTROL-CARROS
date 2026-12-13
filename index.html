@@ -62,7 +62,7 @@
       <div class="row">
         <button onclick="iniciarCamara()">Escanear QR</button>
 <button id="btnDetener" class="secondary danger" style="display:none;" onclick="detenerCamara()">Detener cámara</button>
-        <button class="secondary" onclick="cargarDatos()">Actualizar datos</button>
+<button id="btnActualizar" class="secondary" style="display:none;" onclick="cargarDatos()">Actualizar datos</button>
       </div>
       <div class="muted" style="margin-top:6px;">
         
@@ -609,7 +609,7 @@
       selectRol.parentElement.style.display = "none";
       document.getElementById("nuevoCarroInput").parentElement.style.display = "none";
       if (cajaQR) cajaQR.style.display = "none";
-    } else {
+    } else {document.getElementById("btnActualizar").style.display = "inline-block";
       selectRol.value = "admin";
 document.getElementById("cicloAdminBox").style.display = "inline-flex";
     }
