@@ -475,7 +475,10 @@
         piezas.map(p => '<option value="' + p.id + '">' + p.nombre.toUpperCase() + '</option>').join("") +
         '</select>' +
         '<div style="display:flex;gap:8px;align-items:center;">' +
-        '<input type="number" id="cantPiezaNueva" value="1" min="1" style="width:80px;text-align:center;" />' +
+        '<button type="button" class="secondary" style="min-width:44px;min-height:44px;font-size:20px;padding:0;" onclick="var e=document.getElementById(\'cantPiezaNueva\');e.value=Math.max(1,(parseInt(e.value)||1)-1)">-</button>' +
+        '<input type="number" id="cantPiezaNueva" value="1" min="1" style="width:54px;text-align:center;padding:8px 4px;" />' +
+        '<button type="button" class="secondary" style="min-width:44px;min-height:44px;font-size:20px;padding:0;" onclick="var e=document.getElementById(\'cantPiezaNueva\');e.value=(parseInt(e.value)||1)+1">+</button>' +
+
         '<button type="button" class="secondary" style="flex:1;" onclick="agregarPiezaSel()">+ Añadir material</button>' +
         '</div></div>';
 
