@@ -42,6 +42,37 @@
       .card { box-shadow: none; border: 1px solid #d1d5db; }
     }
 #piezasList, #cierreBody td:nth-child(2) { text-transform: uppercase; }
+#splashScreen {
+  position: fixed;
+  inset: 0;
+  background: #ffffff;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 24px;
+  padding: 24px;
+  text-align: center;
+  transition: opacity 0.45s ease;
+}
+#splashScreen.oculto {
+  opacity: 0;
+  pointer-events: none;
+}
+.splash-logos {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 28px;
+}
+.splash-logos img {
+  max-height: 75px;
+  max-width: 160px;
+  object-fit: contain;
+}
+
   </style>
 </head>
 <body>
@@ -672,9 +703,27 @@ document.getElementById("cicloAdminBox").style.display = "inline-flex";
         await cargarDatos();
       }
     }
+    setTimeout(() => {
+      const splash = document.getElementById("splashScreen");
+      if (splash) {
+        splash.classList.add("oculto");
+        setTimeout(() => splash.remove(), 500);
+      }
+    }, 2500);
 
     initFechas();
     cargarDatos();
   </script>
 </body>
+<div id="splashScreen">
+  <div class="splash-logos">
+    <img src="logo-stn.png" alt="Grupo STN" />
+    <img src="logo-stpp.jpg" alt="STPP" />
+  </div>
+  <div>
+    <h1 style="margin:0; font-size:24px; color:#1f2937;">Control de Carros</h1>
+    <p style="margin:6px 0 0; font-size:13px; color:#6b7280;">Cargando sistema...</p>
+  </div>
+</div>
+
 </html>
