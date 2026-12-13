@@ -206,12 +206,10 @@
     }
     #qrVisual { background: #fff; padding: 10px; border: 1px solid #d1d5db; border-radius: 8px; }
     #btnGuardar { width: 100%; padding: 14px; font-size: 16px; margin-top: 4px; }
-
     @media (max-width: 640px) {
       select, input { font-size: 16px; }
       .grid-form { grid-template-columns: 1fr; }
     }
-
     @media print {
       header, .no-print { display: none !important; }
       body { background: #fff; }
@@ -234,11 +232,8 @@
       </div>
     </div>
   </header>
-
   <div class="container">
     <div id="statusBar" class="status-bar no-print">Conectando con la base de datos...</div>
-
-    <!-- BLOQUE 1: PARTE DE TRABAJO Y ESCÁNER QR -->
     <div class="card no-print">
       <h3>1. Registrar intervención en carro</h3>
       <div class="row">
@@ -246,18 +241,15 @@
         <button id="btnDetener" class="danger" style="display:none;" onclick="detenerCamara()">Detener</button>
       </div>
       <div id="reader"></div>
-
       <div class="grid-form">
         <div class="field">
           <label for="carroSelect">Carro</label>
           <select id="carroSelect" onchange="alCambiarCarro()"></select>
         </div>
-
         <div class="field">
           <label for="centroSelect">Centro logístico</label>
           <select id="centroSelect"></select>
         </div>
-
         <div class="field full">
           <label for="operarioSelect">Operario</label>
           <select id="operarioSelect" onchange="alCambiarOperario()">
@@ -269,21 +261,16 @@
           <input id="operarioOtroInput" placeholder="Escribe el nombre del operario" style="display:none; margin-top:6px;" />
         </div>
       </div>
-
       <div class="checks-grid">
         <label class="check-chip"><input type="checkbox" id="tEngrase" /> Engrase</label>
         <label class="check-chip"><input type="checkbox" id="tPintura" /> Pintura</label>
         <label class="check-chip full"><input type="checkbox" id="tRevision" checked /> Revisión general (+90 días)</label>
       </div>
-
       <div id="piezasList" style="margin-top:12px;"></div>
-
       <div style="margin-top:14px;">
         <button id="btnGuardar" onclick="guardarParte()">Guardar parte en la nube</button>
       </div>
     </div>
-
-    <!-- BLOQUE 2: LISTADO DE CARROS, ALERTAS Y ETIQUETA QR REAL -->
     <div class="card">
       <h3>2. Carros, centro fijo, alertas y código QR</h3>
       <div class="row no-print" id="altaCarroAdminBox" style="margin-bottom:10px; display:none;">
@@ -292,7 +279,6 @@
         <button class="secondary" onclick="agregarCarro()">+ Guardar carro</button>
         <button class="secondary" onclick="window.print()">Imprimir listado</button>
       </div>
-
       <div class="qr-box no-print">
         <div id="qrVisual"></div>
         <div style="flex:1; min-width:200px;">
@@ -304,23 +290,237 @@
           <div class="muted" style="margin-top:6px;">Código QR estándar listo para imprimir y escanear con el móvil.</div>
         </div>
       </div>
-
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Carro</th>
-              <th>Centro fijo</th>
-              <th>Última revisión</th>
-              <th>Próxima alerta</th>
-              <th>Estado</th>
-              <th class="no-print">QR</th>
-            </tr>
-          </thead>
-          <tbody id="carrosBody"></tbody>
-        </table>
-      </div>
+      <div class="table-wrap" id="carrosTableContainer"></div>
     </div>
 
-    <!-- BLOQUE 3: CIERRE MENSUAL (SOLO ADMIN) -->
     <div class="card no-print" id="adminCard" style="display:none;">
+      <h3>3. Cierre mensual y material utilizado (Solo Admin)</h3>
+      <p class="muted">Filtra por fechas (por defecto del 21 del mes anterior al 20 del mes actual) y por centro logístico.</p>
+      <div class="row" style="margin-bottom:10px;">
+        <label>Desde:</label><input type="date" id="fDesde" onchange="cargarCierre()" />
+        <label>Hasta:</label><input type="date" id="fHasta" onchange="cargarCierre()" />
+        <label>Centro:</label>
+        <select id="fCentro" onchange="cargarCierre()">
+          <option value="TODOS">Todos los centros</option>
+        </select>
+        <button class="secondary" onclick="exportarCSV()">Descargar CSV para albarán</button>
+      </div>
+      <div class="table-wrap" id="cierreTableContainer"></div>
+    </div>
+  </div>
+
+  <script>
+    const SUPABASE_URL = "https://supabase.co";
+    const SUPABASE_KEY = "sb_publishable_QHwCzAa_qp7Vsf_5N7oOfg_AYgAuVQT";
+    const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    const CICLO_DIAS = 90;
+    const AVISO_DIAS = 10;
+
+    let centros = [];
+    let carros = [];
+    let piezas = [];
+    let cantTemp = {};
+    let totalesCierre = {};
+    let html5QrCode = null;
+
+    const paramsURL = new URLSearchParams(window.location.search);
+    const tienePermisoAdmin = paramsURL.get("admin") === "1";
+
+    function configurarAcceso() {
+      const selectorBox = document.getElementById("adminSelectorBox");
+      const rolSelect = document.getElementById("rol");
+      if (tienePermisoAdmin) {
+        selectorBox.style.display = "flex";
+        rolSelect.value = "admin";
+      } else {
+        selectorBox.style.display = "none";
+        rolSelect.value = "operario";
+      }
+    }
+
+    function setStatus(texto, esError = false) {
+      const el = document.getElementById("statusBar");
+      el.textContent = texto;
+      el.className = esError ? "status-bar error no-print" : "status-bar no-print";
+    }
+
+    function initFechas() {
+      const hoy = new Date();
+      const y = hoy.getFullYear();
+      const m = hoy.getMonth();
+      const desde = new Date(y, m - 1, 21);
+      const hasta = new Date(y, m, 20);
+      document.getElementById("fDesde").value = desde.toISOString().slice(0, 10);
+      document.getElementById("fHasta").value = hasta.toISOString().slice(0, 10);
+    }
+
+    function resetCantTemp() {
+      cantTemp = {};
+      piezas.forEach(p => cantTemp[p.id] = 0);
+    }
+
+    function cambiarCant(id, delta) {
+      cantTemp[id] = Math.max(0, (cantTemp[id] || 0) + delta);
+      renderPiezas();
+    }
+
+    function alCambiarCarro() {
+      const carroId = document.getElementById("carroSelect").value;
+      const carro = carros.find(c => c.id === carroId);
+      if (carro && carro.centro_id) {
+        document.getElementById("centroSelect").value = carro.centro_id;
+      }
+      actualizarQR();
+    }
+
+    function alCambiarOperario() {
+      const val = document.getElementById("operarioSelect").value;
+      const inputOtro = document.getElementById("operarioOtroInput");
+      inputOtro.style.display = val === "OTRO" ? "block" : "none";
+    }
+
+    async function cargarDatos() {
+      try {
+        setStatus("Cargando datos desde Supabase...");
+        const [resCentros, resCarros, resPiezas] = await Promise.all([
+          db.from("centros").select("*").order("id"),
+          db.from("carros").select("*").order("id"),
+          db.from("piezas").select("*").order("id")
+        ]);
+
+        if (resCentros.error) throw resCentros.error;
+        if (resCarros.error) throw resCarros.error;
+        if (resPiezas.error) throw resPiezas.error;
+
+        centros = resCentros.data || [];
+        carros = resCarros.data || [];
+        piezas = resPiezas.data || [];
+
+        if (Object.keys(cantTemp).length === 0) resetCantTemp();
+        render();
+        await cargarCierre();
+        setStatus(`Conectado a la nube · ${carros.length} carros y ${piezas.length} piezas cargadas.`);
+      } catch (err) {
+        setStatus("Error al conectar con Supabase: " + (err.message || err), true);
+      }
+    }
+
+    function actualizarQR() {
+      const carroId = document.getElementById("carroSelect").value;
+      const carro = carros.find(c => c.id === carroId);
+      const cont = document.getElementById("qrVisual");
+      cont.innerHTML = "";
+      if (!carro) return;
+
+      const payload = `CARRO:${carro.id}|CENTRO:${carro.centro_id}`;
+      document.getElementById("qrTitulo").textContent = `Carro ${carro.id} (${carro.centro_id})`;
+      document.getElementById("qrPayload").textContent = payload;
+
+      new QRCode(cont, {
+        text: payload,
+        width: 140,
+        height: 140,
+        correctLevel: QRCode.CorrectLevel.M
+      });
+    }
+
+    function descargarQR() {
+      const carroId = document.getElementById("carroSelect").value;
+      const canvas = document.querySelector("#qrVisual canvas");
+      const img = document.querySelector("#qrVisual img");
+      const url = canvas ? canvas.toDataURL("image/png") : (img ? img.src : null);
+      if (!url) return;
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `QR_carro_${carroId}.png`;
+      a.click();
+    }
+
+    async function procesarLecturaQR(textoLeido) {
+      const limpio = (textoLeido || "").trim().toUpperCase();
+      let carroId = limpio;
+      let centro = null;
+
+      if (limpio.includes("CARRO:")) {
+        const segs = limpio.split("|");
+        const cSeg = segs.find(s => s.startsWith("CARRO:"));
+        const ctSeg = segs.find(s => s.startsWith("CENTRO:"));
+        if (cSeg) carroId = cSeg.replace("CARRO:", "").trim();
+        if (ctSeg) centro = ctSeg.replace("CENTRO:", "").trim();
+      }
+
+      const carro = carros.find(c => c.id === carroId);
+      if (carro) {
+        document.getElementById("carroSelect").value = carro.id;
+        alCambiarCarro();
+        await detenerCamara();
+        setStatus(`QR detectado: Carro ${carro.id} (${carro.centro_id}).`);
+      } else {
+        alert(`El carro "${carroId}" (${centro || "sin centro"}) no está dado de alta todavía.`);
+      }
+    }
+
+    async function iniciarCamara() {
+      if (!window.Html5Qrcode) {
+        alert("No se pudo cargar el lector QR. Revisa la conexión a internet.");
+        return;
+      }
+      if (!html5QrCode) html5QrCode = new Html5Qrcode("reader");
+      try {
+        document.getElementById("btnDetener").style.display = "inline-block";
+        await html5QrCode.start(
+          { facingMode: "environment" },
+          { fps: 10, qrbox: { width: 220, height: 220 } },
+          (decodedText) => procesarLecturaQR(decodedText),
+          () => {}
+        );
+      } catch (err) {
+        document.getElementById("btnDetener").style.display = "none";
+        alert("No se pudo abrir la cámara: " + err + ". Asegúrate de abrir la página desde HTTPS (Vercel) y dar permiso de cámara.");
+      }
+    }
+
+    async function detenerCamara() {
+      if (html5QrCode && html5QrCode.isScanning) {
+        await html5QrCode.stop();
+      }
+      document.getElementById("btnDetener").style.display = "none";
+    }
+
+    async function agregarCarro() {
+      const id = document.getElementById("nuevoCarroInput").value.trim().toUpperCase();
+      const centro_id = document.getElementById("nuevoCentroSelect").value;
+      if (!id) return alert("Escribe un número de carro (ej. 37-38).");
+
+      const hoyStr = new Date().toISOString().slice(0, 10);
+      const proxStr = new Date(Date.now() + CICLO_DIAS * 86400000).toISOString().slice(0, 10);
+
+      const { error } = await db.from("carros").upsert({
+        id,
+        centro_id,
+        ultima_revision: hoyStr,
+        proxima_alerta: proxStr
+      });
+
+      if (error) return alert("Error al guardar carro: " + error.message);
+      document.getElementById("nuevoCarroInput").value = "";
+      await cargarDatos();
+      document.getElementById("carroSelect").value = id;
+      alCambiarCarro();
+    }
+
+    async function guardarParte() {
+      const btn = document.getElementById("btnGuardar");
+      const carroId = document.getElementById("carroSelect").value;
+      const carro = carros.find(c => c.id === carroId);
+      if (!carro) return alert("Selecciona un carro válido.");
+
+      const centroElegido = document.getElementById("centroSelect").value || carro.centro_id;
+      const opSel = document.getElementById("operarioSelect").value;
+      const operario = opSel === "OTRO"
+        ? (document.getElementById("operarioOtroInput").value.trim() || "Sin nombre")
+        : opSel;
+
+      const engrase = document.getElementById("tEngrase").checked;
+      const pintura = document.getElementById("tPintura").checked;
