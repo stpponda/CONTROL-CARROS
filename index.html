@@ -588,6 +588,10 @@
         if (pA !== pB) return pA - pB;
         return (a.proxima_alerta || "").localeCompare(b.proxima_alerta || "") || a.id.localeCompare(b.id);
       });
+      const fechaCorta = (f) => {
+        if (!f || f.length < 10) return f || "-";
+        return f.slice(8, 10) + "/" + f.slice(5, 7) + "/" + f.slice(2, 4);
+      };
 
       document.getElementById("carrosBody").innerHTML = carrosOrdenados.map(c =>
         '<tr>' +
