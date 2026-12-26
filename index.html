@@ -576,33 +576,46 @@
       `;
     }
 
-        function exportarCSV() {
+    function exportarCSV() {
       const desde = document.getElementById("fDesde").value;
       const hasta = document.getElementById("fHasta").value;
       const centroFiltro = document.getElementById("fCentro").value;
+
+      const limpiarTexto = (txt) => (txt || "")
+        .toUpperCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/;/g, ",")
+        .trim();
 
       const lineas = piezas
         .filter(p => (totalesCierre[p.id] || 0) > 0)
         .map(p => {
           const uds = totalesCierre[p.id] || 0;
-          const nombre = (p.nombre || "").toUpperCase().replace(/;/g, ",");
+          const cod = String(p.codigo_empresa || "").trim();
+          const nombre = limpiarTexto(p.nombre);
           const precio = Number(p.precio_unitario || 0).toFixed(2).replace(".", ",");
-          return `${p.codigo_empresa};${nombre};${precio};0;0;${uds}`;
+          return `${cod};${nombre};${precio};0;0;${uds}`;
         });
 
       if (lineas.length === 0) {
         return alert("No hay artículos con unidades mayores a 0 en el filtro seleccionado.");
       }
 
-      const csv = "\uFEFF" + lineas.join("\r\n");
-      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const textoPlano = lineas.join("\r\n");
+      const bytes = new Uint8Array(textoPlano.length);
+      for (let i = 0; i < textoPlano.length; i++) {
+        const code = textoPlano.charCodeAt(i);
+        bytes[i] = code < 256 ? code : 63;
+      }
+
+      const blob = new Blob([bytes], { type: "text/csv;charset=windows-1252;" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
       a.download = `albaran_${centroFiltro}_${desde}_a_${hasta}.csv`;
       a.click();
     }
-
 
     function render() {
       const esAdmin = document.getElementById("rol").value === "admin";
