@@ -268,7 +268,21 @@
         carros = resCarros.data || [];
         piezas = resPiezas.data || [];
         piezas.sort((a, b) => (a.nombre || "").localeCompare(b.nombre || "", "es"));
-
+ const diasCiclo = parseInt(document.getElementById("cicloDiasInput").value, 10) || CICLO_DIAS;
+        const actualizaciones = [];
+        carros.forEach(c => {
+          if (c.ultima_revision) {
+            const baseMs = new Date(c.ultima_revision.slice(0, 10) + "T12:00:00").getTime();
+            if (!isNaN(baseMs)) {
+              const calculada = new Date(baseMs + diasCiclo * 86400000).toISOString().slice(0, 10);
+              if (c.proxima_alerta !== calculada) {
+                c.proxima_alerta = calculada;
+                actualizaciones.push(db.from("carros").update({ proxima_alerta: calculada }).eq("id", c.id));
+              }
+            }
+          }
+        });
+        if (actualizaciones.length > 0) await Promise.all(actualizaciones);
         if (Object.keys(cantTemp).length === 0) resetCantTemp();
         render();
         await cargarCierre();
