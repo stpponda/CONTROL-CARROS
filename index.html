@@ -208,6 +208,21 @@
         </thead>
         <tbody id="cierreBody"></tbody>
       </table>
+      <h4 style="margin:20px 0 8px; border-top:1px solid #e5e7eb; padding-top:14px;">Partes registrados en el periodo (para corregir errores)</h4>
+      <table>
+        <thead>
+          <tr>
+            <th>Fecha</th>
+            <th>Centro</th>
+            <th>Carro</th>
+            <th>Operario</th>
+            <th>Material / Revisión</th>
+            <th>Acción</th>
+          </tr>
+        </thead>
+        <tbody id="historialPartesBody"></tbody>
+      </table>
+
     </div>
   </div>
 
@@ -532,7 +547,8 @@
 
       let query = db
         .from("partes_trabajo")
-        .select("id, fecha, centro_id, partes_piezas(pieza_id, cantidad)");
+        .select("id, fecha, carro_id, centro_id, operario, revision_general, partes_piezas(pieza_id, cantidad)")
+        .order("fecha", { ascending: false });
 
       if (desde) query = query.gte("fecha", desde);
       if (hasta) query = query.lte("fecha", hasta);
@@ -576,8 +592,48 @@
           <td><strong>${totalGeneral.toFixed(2)} €</strong></td>
         </tr>
       `;
+
+      const mapaPiezas = {};
+      piezas.forEach(p => mapaPiezas[p.id] = p.nombre);
+
+      const filasHistorial = (data || []).map(parte => {
+        const f = parte.fecha ? parte.fecha.slice(8, 10) + "/" + parte.fecha.slice(5, 7) + "/" + parte.fecha.slice(2, 4) : "-";
+        const mat = (parte.partes_piezas || [])
+          .filter(it => it.cantidad > 0)
+          .map(it => `${it.cantidad}x ${mapaPiezas[it.pieza_id] || it.pieza_id}`)
+          .join(", ");
+        const info = [parte.revision_general ? "REV. GENERAL" : "", mat].filter(Boolean).join(" · ") || "Sin material";
+
+        return `
+          <tr>
+            <td style="white-space:nowrap;">${f}</td>
+            <td>${parte.centro_id || "-"}</td>
+            <td><strong>${parte.carro_id || "-"}</strong></td>
+            <td>${parte.operario || "-"}</td>
+            <td style="font-size:12px;">${info}</td>
+            <td><button type="button" class="danger" style="padding:4px 10px; font-size:12px;" onclick="eliminarParte('${parte.id}', '${parte.carro_id}')">Eliminar</button></td>
+          </tr>
+        `;
+      }).join("");
+
+      const histEl = document.getElementById("historialPartesBody");
+      if (histEl) {
+        histEl.innerHTML = filasHistorial || '<tr><td colspan="6" class="muted">No hay partes en este periodo.</td></tr>';
+      }
     }
 
+    async function eliminarParte(parteId, carroId) {
+      if (!confirm(`¿Seguro que quieres eliminar este parte del carro ${carroId}?`)) return;
+      try {
+        await db.from("partes_piezas").delete().eq("parte_id", parteId);
+        const { error } = await db.from("partes_trabajo").delete().eq("id", parteId);
+        if (error) throw error;
+        setStatus(`Parte del carro ${carroId} eliminado correctamente.`);
+        await cargarDatos();
+      } catch (err) {
+        alert("Error al eliminar el parte: " + (err.message || err));
+      }
+    }
     function exportarCSV() {
       const desde = document.getElementById("fDesde").value;
       const hasta = document.getElementById("fHasta").value;
