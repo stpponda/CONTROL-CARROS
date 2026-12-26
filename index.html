@@ -618,89 +618,118 @@
       a.download = `albaran_${centroFiltro}_${desde}_a_${hasta}.csv`;
       a.click();
 }
-    async function imprimirAlbaran() {
+        async function imprimirAlbaran() {
       const desde = document.getElementById("fDesde").value;
       const hasta = document.getElementById("fHasta").value;
       const selCentro = document.getElementById("fCentro");
       const centroFiltro = selCentro.value;
       const centroNombre = selCentro.options[selCentro.selectedIndex]?.text || centroFiltro;
 
-      const items = piezas.filter(p => (totalesCierre[p.id] || 0) > 0);
-      if (items.length === 0) {
-        return alert("No hay artículos con unidades mayores a 0 en el centro y fechas seleccionados.");
+      let query = db
+        .from("partes_trabajo")
+        .select("id, fecha, carro_id, centro_id, revision_general, partes_piezas(pieza_id, cantidad)");
+
+      if (desde) query = query.gte("fecha", desde);
+      if (hasta) query = query.lte("fecha", hasta);
+      if (centroFiltro && centroFiltro !== "TODOS") query = query.eq("centro_id", centroFiltro);
+
+      const { data: partes, error } = await query;
+      if (error) return alert("Error al generar albarán: " + error.message);
+
+      if (!partes || partes.length === 0) {
+        return alert("No hay partes registrados en el centro y fechas seleccionados.");
       }
 
-      let queryRev = db
-        .from("partes_trabajo")
-        .select("carro_id, fecha, centro_id")
-        .eq("revision_general", true)
-        .order("centro_id", { ascending: true })
-        .order("fecha", { ascending: true });
-
-      if (desde) queryRev = queryRev.gte("fecha", desde);
-      if (hasta) queryRev = queryRev.lte("fecha", hasta);
-      if (centroFiltro && centroFiltro !== "TODOS") queryRev = queryRev.eq("centro_id", centroFiltro);
-
-      const { data: partesRev } = await queryRev;
-      const listaRev = (partesRev || []).sort((a, b) =>
-        (a.centro_id || "").localeCompare(b.centro_id || "", "es") ||
-        (a.fecha || "").localeCompare(b.fecha || "") ||
-        (a.carro_id || "").localeCompare(b.carro_id || "", "es")
-      );
-
-      let contenidoCarros = "";
-      if (centroFiltro === "TODOS") {
-        const porCentro = {};
-        listaRev.forEach(r => {
-          const ct = r.centro_id || "SIN CENTRO";
-          if (!porCentro[ct]) porCentro[ct] = [];
-          porCentro[ct].push(r);
+      // Agrupar datos por centro
+      const porCentro = {};
+      partes.forEach(parte => {
+        const ct = parte.centro_id || "SIN CENTRO";
+        if (!porCentro[ct]) {
+          porCentro[ct] = { cantidades: {}, carros: [] };
+        }
+        (parte.partes_piezas || []).forEach(item => {
+          porCentro[ct].cantidades[item.pieza_id] = (porCentro[ct].cantidades[item.pieza_id] || 0) + item.cantidad;
         });
+        if (parte.revision_general) {
+          porCentro[ct].carros.push({ carro_id: parte.carro_id, fecha: parte.fecha });
+        }
+      });
 
-        contenidoCarros = Object.keys(porCentro).sort((a, b) => a.localeCompare(b, "es")).map(ct => {
-          const tarjetas = porCentro[ct].map(r => {
-            const f = r.fecha ? r.fecha.slice(8, 10) + "/" + r.fecha.slice(5, 7) + "/" + r.fecha.slice(2, 4) : "-";
-            return `<div class="carro-item"><strong>Carro ${r.carro_id}</strong> · ${f}</div>`;
-          }).join("");
+      const centrosOrdenados = Object.keys(porCentro).sort((a, b) => a.localeCompare(b, "es"));
+      let totalGeneral = 0;
+      let bloquesHtml = "";
+
+      centrosOrdenados.forEach(ct => {
+        const datosCt = porCentro[ct];
+        const itemsCt = piezas.filter(p => (datosCt.cantidades[p.id] || 0) > 0);
+        if (itemsCt.length === 0 && datosCt.carros.length === 0) return;
+
+        let subtotalCentro = 0;
+        const filasHtml = itemsCt.map(p => {
+          const uds = datosCt.cantidades[p.id] || 0;
+          const precio = Number(p.precio_unitario || 0);
+          const sub = uds * precio;
+          subtotalCentro += sub;
           return `
-            <div class="grupo-centro">
-              <div class="titulo-centro">${ct} (${porCentro[ct].length})</div>
-              <div class="grid-carros">${tarjetas}</div>
-            </div>
+            <tr>
+              <td style="white-space:nowrap;"><strong>${p.codigo_empresa || "-"}</strong></td>
+              <td>${p.nombre || ""}</td>
+              <td style="text-align:center; white-space:nowrap;"><strong>${uds}</strong></td>
+              <td style="text-align:right; white-space:nowrap;">${precio.toFixed(2)} €</td>
+              <td style="text-align:right; white-space:nowrap;"><strong>${sub.toFixed(2)} €</strong></td>
+            </tr>
           `;
         }).join("");
-      } else {
-        const tarjetas = listaRev.map(r => {
-          const f = r.fecha ? r.fecha.slice(8, 10) + "/" + r.fecha.slice(5, 7) + "/" + r.fecha.slice(2, 4) : "-";
-          return `<div class="carro-item"><strong>Carro ${r.carro_id}</strong> · ${f}</div>`;
-        }).join("");
-        contenidoCarros = `<div class="grid-carros">${tarjetas}</div>`;
-      }
 
-      const bloqueCarrosHtml = listaRev.length > 0 ? `
-        <div class="seccion-carros">
-          <h3>Carros con revisión general (${listaRev.length})</h3>
-          ${contenidoCarros}
-        </div>
-      ` : "";
+        totalGeneral += subtotalCentro;
 
-      let totalGeneral = 0;
-      const filasHtml = items.map(p => {
-        const uds = totalesCierre[p.id] || 0;
-        const precio = Number(p.precio_unitario || 0);
-        const sub = uds * precio;
-        totalGeneral += sub;
-        const descPropia = p.nombre || "";
-        return `
-          <tr>
-            <td style="white-space:nowrap;"><strong>${p.codigo_empresa || "-"}</strong></td>
-            <td>${descPropia}</td>
-            <td style="text-align:center; white-space:nowrap;"><strong>${uds}</strong></td>
-            <td style="text-align:right; white-space:nowrap;">${precio.toFixed(2)} €</td>
-            <td style="text-align:right; white-space:nowrap;"><strong>${sub.toFixed(2)} €</strong></td>
-          </tr>
+        const carrosOrdenados = datosCt.carros.sort((a, b) =>
+          (a.fecha || "").localeCompare(b.fecha || "") || (a.carro_id || "").localeCompare(b.carro_id || "", "es")
+        );
+
+        const carrosHtml = carrosOrdenados.length > 0 ? `
+          <div class="carros-box">
+            <div class="carros-titulo">Carros con revisión general en ${ct} (${carrosOrdenados.length}):</div>
+            <div class="grid-carros">
+              ${carrosOrdenados.map(r => {
+                const f = r.fecha ? r.fecha.slice(8, 10) + "/" + r.fecha.slice(5, 7) + "/" + r.fecha.slice(2, 4) : "-";
+                return `<div class="carro-item"><strong>Carro ${r.carro_id}</strong> · ${f}</div>`;
+              }).join("")}
+            </div>
+          </div>
+        ` : "";
+
+        bloquesHtml += `
+          <div class="bloque-centro">
+            <div class="cabecera-centro">CENTRO: ${ct}</div>
+            ${itemsCt.length > 0 ? `
+              <table>
+                <thead>
+                  <tr>
+                    <th>REF / Código</th>
+                    <th>Concepto / Pieza</th>
+                    <th style="text-align:center;">Cant.</th>
+                    <th style="text-align:right;">Precio ud.</th>
+                    <th style="text-align:right;">Subtotal</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${filasHtml}
+                  <tr class="subtotal-centro-row">
+                    <td colspan="4" style="text-align:right; white-space:nowrap;"><strong>TOTAL ${ct}:</strong></td>
+                    <td style="text-align:right; white-space:nowrap;"><strong>${subtotalCentro.toFixed(2)} €</strong></td>
+                  </tr>
+                </tbody>
+              </table>
+            ` : `<p style="font-size:12px; color:#6b7280; margin:6px 0;">Sin material facturable registrado.</p>`}
+            ${carrosHtml}
+          </div>
         `;
-      }).join("");
+      });
+
+      if (!bloquesHtml) {
+        return alert("No hay artículos con unidades mayores a 0 ni revisiones en el filtro seleccionado.");
+      }
 
       const htmlDoc = `
         <!DOCTYPE html>
@@ -709,20 +738,21 @@
           <meta charset="UTF-8" />
           <title>Albarán - ${centroNombre}</title>
           <style>
-            body { font-family: system-ui, sans-serif; margin: 15mm; color: #111827; }
-            .cabecera { display: flex; justify-content: space-between; border-bottom: 2px solid #1f2937; padding-bottom: 10px; margin-bottom: 16px; }
+            body { font-family: system-ui, sans-serif; margin: 14mm; color: #111827; }
+            .cabecera { display: flex; justify-content: space-between; border-bottom: 2px solid #1f2937; padding-bottom: 10px; margin-bottom: 18px; }
             h1 { margin: 0 0 6px; font-size: 19px; }
             .meta { font-size: 13px; color: #374151; line-height: 1.5; }
-            table { width: 100%; border-collapse: collapse; margin-top: 10px; }
-            th { background: #f3f4f6; border-bottom: 2px solid #9ca3af; padding: 8px; text-align: left; font-size: 12px; }
-            td { border-bottom: 1px solid #e5e7eb; padding: 8px; font-size: 13px; }
-            .total-row td { border-top: 2px solid #1f2937; border-bottom: none; font-size: 15px; padding-top: 12px; }
-            .seccion-carros { margin-top: 22px; padding-top: 12px; border-top: 1px dashed #9ca3af; }
-            .seccion-carros h3 { margin: 0 0 10px; font-size: 14px; color: #1f2937; }
-            .grupo-centro { margin-bottom: 12px; page-break-inside: avoid; }
-            .titulo-centro { font-size: 12px; font-weight: 700; color: #1e40af; background: #eff6ff; padding: 4px 8px; border-radius: 4px; margin-bottom: 6px; display: inline-block; }
-            .grid-carros { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px 14px; font-size: 12px; color: #374151; }
-            .carro-item { background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 4px; padding: 4px 8px; }
+            .bloque-centro { margin-bottom: 22px; page-break-inside: avoid; }
+            .cabecera-centro { background: #1f2937; color: #fff; font-weight: 700; font-size: 13px; padding: 6px 10px; border-radius: 4px 4px 0 0; }
+            table { width: 100%; border-collapse: collapse; border: 1px solid #d1d5db; }
+            th { background: #f3f4f6; border-bottom: 1px solid #9ca3af; padding: 7px 8px; text-align: left; font-size: 12px; }
+            td { border-bottom: 1px solid #e5e7eb; padding: 7px 8px; font-size: 13px; }
+            .subtotal-centro-row td { background: #f9fafb; border-top: 2px solid #9ca3af; border-bottom: none; font-size: 13px; }
+            .carros-box { border: 1px solid #d1d5db; border-top: none; padding: 8px 10px; background: #fafafa; border-radius: 0 0 4px 4px; }
+            .carros-titulo { font-size: 12px; font-weight: 700; color: #374151; margin-bottom: 6px; }
+            .grid-carros { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px 12px; font-size: 11px; }
+            .carro-item { background: #fff; border: 1px solid #e5e7eb; border-radius: 4px; padding: 3px 7px; }
+            .total-general { margin-top: 16px; padding: 10px 12px; background: #eff6ff; border: 2px solid #1e40af; border-radius: 6px; text-align: right; font-size: 16px; color: #1e3a8a; }
           </style>
         </head>
         <body>
@@ -730,7 +760,7 @@
             <div>
               <h1>Resumen para Albarán / Orden de Trabajo</h1>
               <div class="meta">
-                <strong>Centro logístico:</strong> ${centroNombre}<br/>
+                <strong>Filtro aplicado:</strong> ${centroNombre}<br/>
                 <strong>Periodo:</strong> del ${desde.split("-").reverse().join("/")} al ${hasta.split("-").reverse().join("/")}
               </div>
             </div>
@@ -739,25 +769,12 @@
               Fecha emisión: ${new Date().toLocaleDateString("es-ES")}
             </div>
           </div>
-          <table>
-            <thead>
-              <tr>
-                <th>REF / Código</th>
-                <th>Concepto / Pieza</th>
-                <th style="text-align:center;">Cant.</th>
-                <th style="text-align:right;">Precio ud.</th>
-                <th style="text-align:right;">Subtotal</th>
-              </tr>
-            </thead>
-            <tbody>
-              ${filasHtml}
-              <tr class="total-row">
-                <td colspan="4" style="text-align:right; white-space:nowrap;"><strong>TOTAL IMPORTE:</strong></td>
-                <td style="text-align:right; white-space:nowrap;"><strong>${totalGeneral.toFixed(2)} €</strong></td>
-              </tr>
-            </tbody>
-          </table>
-          ${bloqueCarrosHtml}
+          ${bloquesHtml}
+          ${centroFiltro === "TODOS" ? `
+            <div class="total-general">
+              <strong>TOTAL GENERAL TODOS LOS CENTROS: ${totalGeneral.toFixed(2)} €</strong>
+            </div>
+          ` : ""}
         </body>
         </html>
       `;
@@ -782,6 +799,7 @@
         frame.contentWindow.print();
       }, 250);
     }
+
     function render() {
       const esAdmin = document.getElementById("rol").value === "admin";
       document.getElementById("adminCard").style.display = esAdmin ? "block" : "none";
