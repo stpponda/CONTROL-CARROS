@@ -691,8 +691,10 @@
             <tbody>
               ${filasHtml}
               <tr class="total-row">
-                <td colspan="4" style="text-align:right;"><strong>TOTAL IMPORTE:</strong></td>
-                <td style="text-align:right;"><strong>${totalGeneral.toFixed(2)} €</strong></td>
+                <td colspan="4" style="text-align:right; white-space:nowrap;"><strong>TOTAL IMPORTE:</strong></td>
+                <td style="text-align:right; white-space:nowrap;"><strong>${totalGeneral.toFixed(2)} €</strong></td>
+              </tr>
+</td>
               </tr>
             </tbody>
           </table>
@@ -704,16 +706,41 @@
     }
 
     }
-    function imprimirAlbaran() {
+    async function imprimirAlbaran() {
       const desde = document.getElementById("fDesde").value;
       const hasta = document.getElementById("fHasta").value;
       const selCentro = document.getElementById("fCentro");
-      const centroNombre = selCentro.options[selCentro.selectedIndex]?.text || selCentro.value;
+      const centroFiltro = selCentro.value;
+      const centroNombre = selCentro.options[selCentro.selectedIndex]?.text || centroFiltro;
 
       const items = piezas.filter(p => (totalesCierre[p.id] || 0) > 0);
       if (items.length === 0) {
         return alert("No hay artículos con unidades mayores a 0 en el centro y fechas seleccionados.");
       }
+
+      let queryRev = db
+        .from("partes_trabajo")
+        .select("carro_id, fecha, centro_id")
+        .eq("revision_general", true)
+        .order("fecha", { ascending: true });
+
+      if (desde) queryRev = queryRev.gte("fecha", desde);
+      if (hasta) queryRev = queryRev.lte("fecha", hasta);
+      if (centroFiltro && centroFiltro !== "TODOS") queryRev = queryRev.eq("centro_id", centroFiltro);
+
+      const { data: partesRev } = await queryRev;
+      const listaCarros = (partesRev || []).map(r => {
+        const f = r.fecha ? r.fecha.slice(8, 10) + "/" + r.fecha.slice(5, 7) + "/" + r.fecha.slice(2, 4) : "-";
+        const extraCentro = centroFiltro === "TODOS" ? ` (${r.centro_id})` : "";
+        return `<div class="carro-item"><strong>Carro ${r.carro_id}</strong>${extraCentro} · ${f}</div>`;
+      }).join("");
+
+      const bloqueCarrosHtml = (partesRev && partesRev.length > 0) ? `
+        <div class="seccion-carros">
+          <h3>Carros con revisión general (${partesRev.length})</h3>
+          <div class="grid-carros">${listaCarros}</div>
+        </div>
+      ` : "";
 
       let totalGeneral = 0;
       const filasHtml = items.map(p => {
@@ -721,14 +748,14 @@
         const precio = Number(p.precio_unitario || 0);
         const sub = uds * precio;
         totalGeneral += sub;
-        const descOficial = p.nombre_serviplana || p.nombre || "";
+        const descPropia = p.nombre || "";
         return `
           <tr>
-            <td><strong>${p.codigo_empresa || "-"}</strong></td>
-            <td>${descOficial}</td>
-            <td style="text-align:center;"><strong>${uds}</strong></td>
-            <td style="text-align:right;">${precio.toFixed(2)} €</td>
-            <td style="text-align:right;"><strong>${sub.toFixed(2)} €</strong></td>
+            <td style="white-space:nowrap;"><strong>${p.codigo_empresa || "-"}</strong></td>
+            <td>${descPropia}</td>
+            <td style="text-align:center; white-space:nowrap;"><strong>${uds}</strong></td>
+            <td style="text-align:right; white-space:nowrap;">${precio.toFixed(2)} €</td>
+            <td style="text-align:right; white-space:nowrap;"><strong>${sub.toFixed(2)} €</strong></td>
           </tr>
         `;
       }).join("");
@@ -748,6 +775,10 @@
             th { background: #f3f4f6; border-bottom: 2px solid #9ca3af; padding: 8px; text-align: left; font-size: 12px; }
             td { border-bottom: 1px solid #e5e7eb; padding: 8px; font-size: 13px; }
             .total-row td { border-top: 2px solid #1f2937; border-bottom: none; font-size: 15px; padding-top: 12px; }
+            .seccion-carros { margin-top: 22px; padding-top: 12px; border-top: 1px dashed #9ca3af; page-break-inside: avoid; }
+            .seccion-carros h3 { margin: 0 0 10px; font-size: 14px; color: #1f2937; }
+            .grid-carros { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px 14px; font-size: 12px; color: #374151; }
+            .carro-item { background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 4px; padding: 4px 8px; }
           </style>
         </head>
         <body>
@@ -768,7 +799,7 @@
             <thead>
               <tr>
                 <th>REF / Código</th>
-                <th>Concepto Serviplana</th>
+                <th>Concepto / Pieza</th>
                 <th style="text-align:center;">Cant.</th>
                 <th style="text-align:right;">Precio ud.</th>
                 <th style="text-align:right;">Subtotal</th>
@@ -777,11 +808,12 @@
             <tbody>
               ${filasHtml}
               <tr class="total-row">
-                <td colspan="4" style="text-align:right;"><strong>TOTAL IMPORTE:</strong></td>
-                <td style="text-align:right;"><strong>${totalGeneral.toFixed(2)} €</strong></td>
+                <td colspan="4" style="text-align:right; white-space:nowrap;"><strong>TOTAL IMPORTE:</strong></td>
+                <td style="text-align:right; white-space:nowrap;"><strong>${totalGeneral.toFixed(2)} €</strong></td>
               </tr>
             </tbody>
           </table>
+          ${bloqueCarrosHtml}
         </body>
         </html>
       `;
@@ -806,7 +838,6 @@
         frame.contentWindow.print();
       }, 250);
     }
-
     function render() {
       const esAdmin = document.getElementById("rol").value === "admin";
       document.getElementById("adminCard").style.display = esAdmin ? "block" : "none";
