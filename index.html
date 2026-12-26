@@ -618,7 +618,7 @@
       a.download = `albaran_${centroFiltro}_${desde}_a_${hasta}.csv`;
       a.click();
 }
-        async function imprimirAlbaran() {
+    async function imprimirAlbaran() {
       const desde = document.getElementById("fDesde").value;
       const hasta = document.getElementById("fHasta").value;
       const selCentro = document.getElementById("fCentro");
@@ -627,7 +627,7 @@
 
       let query = db
         .from("partes_trabajo")
-        .select("id, fecha, carro_id, centro_id, revision_general, partes_piezas(pieza_id, cantidad)");
+        .select("id, fecha, carro_id, centro_id, operario, revision_general, partes_piezas(pieza_id, cantidad)");
 
       if (desde) query = query.gte("fecha", desde);
       if (hasta) query = query.lte("fecha", hasta);
@@ -640,19 +640,19 @@
         return alert("No hay partes registrados en el centro y fechas seleccionados.");
       }
 
-      // Agrupar datos por centro
+      const mapaPiezas = {};
+      piezas.forEach(p => mapaPiezas[p.id] = p);
+
       const porCentro = {};
       partes.forEach(parte => {
         const ct = parte.centro_id || "SIN CENTRO";
         if (!porCentro[ct]) {
-          porCentro[ct] = { cantidades: {}, carros: [] };
+          porCentro[ct] = { cantidades: {}, partesLista: [] };
         }
         (parte.partes_piezas || []).forEach(item => {
           porCentro[ct].cantidades[item.pieza_id] = (porCentro[ct].cantidades[item.pieza_id] || 0) + item.cantidad;
         });
-        if (parte.revision_general) {
-          porCentro[ct].carros.push({ carro_id: parte.carro_id, fecha: parte.fecha });
-        }
+        porCentro[ct].partesLista.push(parte);
       });
 
       const centrosOrdenados = Object.keys(porCentro).sort((a, b) => a.localeCompare(b, "es"));
@@ -662,7 +662,6 @@
       centrosOrdenados.forEach(ct => {
         const datosCt = porCentro[ct];
         const itemsCt = piezas.filter(p => (datosCt.cantidades[p.id] || 0) > 0);
-        if (itemsCt.length === 0 && datosCt.carros.length === 0) return;
 
         let subtotalCentro = 0;
         const filasHtml = itemsCt.map(p => {
@@ -683,21 +682,28 @@
 
         totalGeneral += subtotalCentro;
 
-        const carrosOrdenados = datosCt.carros.sort((a, b) =>
+        const partesOrdenados = datosCt.partesLista.sort((a, b) =>
           (a.fecha || "").localeCompare(b.fecha || "") || (a.carro_id || "").localeCompare(b.carro_id || "", "es")
         );
 
-        const carrosHtml = carrosOrdenados.length > 0 ? `
-          <div class="carros-box">
-            <div class="carros-titulo">Carros con revisión general en ${ct} (${carrosOrdenados.length}):</div>
-            <div class="grid-carros">
-              ${carrosOrdenados.map(r => {
-                const f = r.fecha ? r.fecha.slice(8, 10) + "/" + r.fecha.slice(5, 7) + "/" + r.fecha.slice(2, 4) : "-";
-                return `<div class="carro-item"><strong>Carro ${r.carro_id}</strong> · ${f}</div>`;
-              }).join("")}
+        const tarjetasPartes = partesOrdenados.map(pt => {
+          const f = pt.fecha ? pt.fecha.slice(8, 10) + "/" + pt.fecha.slice(5, 7) + "/" + pt.fecha.slice(2, 4) : "-";
+          const detPiezas = (pt.partes_piezas || [])
+            .filter(it => it.cantidad > 0)
+            .map(it => {
+              const pObj = mapaPiezas[it.pieza_id];
+              return `${it.cantidad}x ${pObj ? pObj.nombre : it.pieza_id}`;
+            })
+            .join(", ");
+
+          const tagRev = pt.revision_general ? ` <span class="tag-rev">Rev. Gral.</span>` : "";
+          return `
+            <div class="parte-item">
+              <div class="parte-cab"><strong>Carro ${pt.carro_id}</strong> · ${f}${tagRev}</div>
+              <div class="parte-det">${detPiezas || "Sin material añadido"}</div>
             </div>
-          </div>
-        ` : "";
+          `;
+        }).join("");
 
         bloquesHtml += `
           <div class="bloque-centro">
@@ -722,14 +728,13 @@
                 </tbody>
               </table>
             ` : `<p style="font-size:12px; color:#6b7280; margin:6px 0;">Sin material facturable registrado.</p>`}
-            ${carrosHtml}
+            <div class="carros-box">
+              <div class="carros-titulo">Desglose por carro / parte (${partesOrdenados.length}):</div>
+              <div class="grid-partes">${tarjetasPartes}</div>
+            </div>
           </div>
         `;
       });
-
-      if (!bloquesHtml) {
-        return alert("No hay artículos con unidades mayores a 0 ni revisiones en el filtro seleccionado.");
-      }
 
       const htmlDoc = `
         <!DOCTYPE html>
@@ -750,8 +755,11 @@
             .subtotal-centro-row td { background: #f9fafb; border-top: 2px solid #9ca3af; border-bottom: none; font-size: 13px; }
             .carros-box { border: 1px solid #d1d5db; border-top: none; padding: 8px 10px; background: #fafafa; border-radius: 0 0 4px 4px; }
             .carros-titulo { font-size: 12px; font-weight: 700; color: #374151; margin-bottom: 6px; }
-            .grid-carros { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px 12px; font-size: 11px; }
-            .carro-item { background: #fff; border: 1px solid #e5e7eb; border-radius: 4px; padding: 3px 7px; }
+            .grid-partes { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px 12px; font-size: 11px; }
+            .parte-item { background: #fff; border: 1px solid #e5e7eb; border-radius: 4px; padding: 5px 8px; }
+            .parte-cab { color: #111827; margin-bottom: 2px; }
+            .parte-det { color: #4b5563; }
+            .tag-rev { background: #dcfce7; color: #166534; font-weight: 700; padding: 1px 5px; border-radius: 3px; font-size: 10px; }
             .total-general { margin-top: 16px; padding: 10px 12px; background: #eff6ff; border: 2px solid #1e40af; border-radius: 6px; text-align: right; font-size: 16px; color: #1e3a8a; }
           </style>
         </head>
@@ -799,7 +807,6 @@
         frame.contentWindow.print();
       }, 250);
     }
-
     function render() {
       const esAdmin = document.getElementById("rol").value === "admin";
       document.getElementById("adminCard").style.display = esAdmin ? "block" : "none";
