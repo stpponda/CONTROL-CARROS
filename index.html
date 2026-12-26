@@ -633,6 +633,7 @@
         .from("partes_trabajo")
         .select("carro_id, fecha, centro_id")
         .eq("revision_general", true)
+        .order("centro_id", { ascending: true })
         .order("fecha", { ascending: true });
 
       if (desde) queryRev = queryRev.gte("fecha", desde);
@@ -640,16 +641,45 @@
       if (centroFiltro && centroFiltro !== "TODOS") queryRev = queryRev.eq("centro_id", centroFiltro);
 
       const { data: partesRev } = await queryRev;
-      const listaCarros = (partesRev || []).map(r => {
-        const f = r.fecha ? r.fecha.slice(8, 10) + "/" + r.fecha.slice(5, 7) + "/" + r.fecha.slice(2, 4) : "-";
-        const extraCentro = centroFiltro === "TODOS" ? ` (${r.centro_id})` : "";
-        return `<div class="carro-item"><strong>Carro ${r.carro_id}</strong>${extraCentro} · ${f}</div>`;
-      }).join("");
+      const listaRev = (partesRev || []).sort((a, b) =>
+        (a.centro_id || "").localeCompare(b.centro_id || "", "es") ||
+        (a.fecha || "").localeCompare(b.fecha || "") ||
+        (a.carro_id || "").localeCompare(b.carro_id || "", "es")
+      );
 
-      const bloqueCarrosHtml = (partesRev && partesRev.length > 0) ? `
+      let contenidoCarros = "";
+      if (centroFiltro === "TODOS") {
+        const porCentro = {};
+        listaRev.forEach(r => {
+          const ct = r.centro_id || "SIN CENTRO";
+          if (!porCentro[ct]) porCentro[ct] = [];
+          porCentro[ct].push(r);
+        });
+
+        contenidoCarros = Object.keys(porCentro).sort((a, b) => a.localeCompare(b, "es")).map(ct => {
+          const tarjetas = porCentro[ct].map(r => {
+            const f = r.fecha ? r.fecha.slice(8, 10) + "/" + r.fecha.slice(5, 7) + "/" + r.fecha.slice(2, 4) : "-";
+            return `<div class="carro-item"><strong>Carro ${r.carro_id}</strong> · ${f}</div>`;
+          }).join("");
+          return `
+            <div class="grupo-centro">
+              <div class="titulo-centro">${ct} (${porCentro[ct].length})</div>
+              <div class="grid-carros">${tarjetas}</div>
+            </div>
+          `;
+        }).join("");
+      } else {
+        const tarjetas = listaRev.map(r => {
+          const f = r.fecha ? r.fecha.slice(8, 10) + "/" + r.fecha.slice(5, 7) + "/" + r.fecha.slice(2, 4) : "-";
+          return `<div class="carro-item"><strong>Carro ${r.carro_id}</strong> · ${f}</div>`;
+        }).join("");
+        contenidoCarros = `<div class="grid-carros">${tarjetas}</div>`;
+      }
+
+      const bloqueCarrosHtml = listaRev.length > 0 ? `
         <div class="seccion-carros">
-          <h3>Carros con revisión general (${partesRev.length})</h3>
-          <div class="grid-carros">${listaCarros}</div>
+          <h3>Carros con revisión general (${listaRev.length})</h3>
+          ${contenidoCarros}
         </div>
       ` : "";
 
@@ -686,8 +716,10 @@
             th { background: #f3f4f6; border-bottom: 2px solid #9ca3af; padding: 8px; text-align: left; font-size: 12px; }
             td { border-bottom: 1px solid #e5e7eb; padding: 8px; font-size: 13px; }
             .total-row td { border-top: 2px solid #1f2937; border-bottom: none; font-size: 15px; padding-top: 12px; }
-            .seccion-carros { margin-top: 22px; padding-top: 12px; border-top: 1px dashed #9ca3af; page-break-inside: avoid; }
+            .seccion-carros { margin-top: 22px; padding-top: 12px; border-top: 1px dashed #9ca3af; }
             .seccion-carros h3 { margin: 0 0 10px; font-size: 14px; color: #1f2937; }
+            .grupo-centro { margin-bottom: 12px; page-break-inside: avoid; }
+            .titulo-centro { font-size: 12px; font-weight: 700; color: #1e40af; background: #eff6ff; padding: 4px 8px; border-radius: 4px; margin-bottom: 6px; display: inline-block; }
             .grid-carros { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px 14px; font-size: 12px; color: #374151; }
             .carro-item { background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 4px; padding: 4px 8px; }
           </style>
