@@ -593,7 +593,7 @@
         .map(p => {
           const uds = totalesCierre[p.id] || 0;
           const cod = String(p.codigo_empresa || "").trim();
-          const nombre = limpiarTexto(p.nombre);
+          const nombre = limpiarTexto(p.nombre_serviplana || p.nombre);
           const precio = Number(p.precio_unitario || 0).toFixed(2).replace(".", ",");
           return `${cod};${nombre};${precio};0;0;${uds}`;
         });
