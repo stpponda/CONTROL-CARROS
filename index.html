@@ -240,6 +240,7 @@
     let cantTemp = {};
     let totalesCierre = {};
     let html5QrCode = null;
+    let editandoParteId = null;
 
     function setStatus(texto, esError = false) {
       const el = document.getElementById("statusBar");
@@ -419,39 +420,55 @@
       if (!carro) return alert("Selecciona un carro válido.");
 
       const operario = document.getElementById("operarioInput").value.trim() || "Sin nombre";
-            const engrase = false;
+      const engrase = false;
       const pintura = false;
-           const revSi = document.getElementById("revSi").checked;
+      const revSi = document.getElementById("revSi").checked;
       const revNo = document.getElementById("revNo").checked;
       if (!revSi && !revNo) return alert("Debes marcar SÍ o NO en Revisión general antes de guardar.");
       const revision_general = revSi;
 
       const diasCiclo = parseInt(document.getElementById("cicloDiasInput").value, 10) || CICLO_DIAS;
-
       const hoyStr = new Date().toISOString().slice(0, 10);
 
       btn.disabled = true;
       try {
-        const { data: parteInsertada, error: errParte } = await db
-          .from("partes_trabajo")
-          .insert({
-            fecha: hoyStr,
-            carro_id: carro.id,
-            centro_id: carro.centro_id,
-            operario,
-            engrase,
-            pintura,
-            revision_general
-          })
-          .select()
-          .single();
+        let parteIdFinal = editandoParteId;
 
-        if (errParte) throw errParte;
+        if (editandoParteId) {
+          const { error: errUpd } = await db
+            .from("partes_trabajo")
+            .update({
+              carro_id: carro.id,
+              centro_id: carro.centro_id,
+              operario,
+              revision_general
+            })
+            .eq("id", editandoParteId);
+          if (errUpd) throw errUpd;
+
+          await db.from("partes_piezas").delete().eq("parte_id", editandoParteId);
+        } else {
+          const { data: parteInsertada, error: errParte } = await db
+            .from("partes_trabajo")
+            .insert({
+              fecha: hoyStr,
+              carro_id: carro.id,
+              centro_id: carro.centro_id,
+              operario,
+              engrase,
+              pintura,
+              revision_general
+            })
+            .select()
+            .single();
+          if (errParte) throw errParte;
+          parteIdFinal = parteInsertada.id;
+        }
 
         const items = piezas
           .filter(p => (cantTemp[p.id] || 0) > 0)
           .map(p => ({
-            parte_id: parteInsertada.id,
+            parte_id: parteIdFinal,
             pieza_id: p.id,
             cantidad: cantTemp[p.id]
           }));
@@ -461,8 +478,8 @@
           if (errItems) throw errItems;
         }
 
-                if (revision_general) {
-          const proxStr = new Date(Date.now() + diasCiclo * 86400000).toISOString().slice(0, 10);
+        if (revision_general) {
+          const proxStr = calcularProximaAlerta(hoyStr, diasCiclo);
           const { error: errCarro } = await db
             .from("carros")
             .update({ ultima_revision: hoyStr, proxima_alerta: proxStr })
@@ -470,14 +487,18 @@
           if (errCarro) throw errCarro;
         }
 
+        const estabaEditando = !!editandoParteId;
+        editandoParteId = null;
+        btn.textContent = "Guardar parte en la nube";
+        btn.style.background = "";
 
-        resetCantTemp();
         resetCantTemp();
         document.getElementById("revSi").checked = false;
         document.getElementById("revNo").checked = false;
         await cargarDatos();
-        alert(`Parte guardado correctamente para el carro ${carro.id} (${carro.centro_id}).`);
-
+        alert(estabaEditando
+          ? `Parte actualizado correctamente para el carro ${carro.id}.`
+          : `Parte guardado correctamente para el carro ${carro.id} (${carro.centro_id}).`);
       } catch (err) {
         alert("Error al guardar el parte: " + (err.message || err));
       } finally {
@@ -611,7 +632,10 @@
             <td><strong>${parte.carro_id || "-"}</strong></td>
             <td>${parte.operario || "-"}</td>
             <td style="font-size:12px;">${info}</td>
-            <td><button type="button" class="danger" style="padding:4px 10px; font-size:12px;" onclick="eliminarParte('${parte.id}', '${parte.carro_id}')">Eliminar</button></td>
+            <td style="white-space:nowrap;">
+              <button type="button" class="secondary" style="padding:4px 10px; font-size:12px; margin-right:4px;" onclick="editarParte('${parte.id}')">Editar</button>
+              <button type="button" class="danger" style="padding:4px 10px; font-size:12px;" onclick="eliminarParte('${parte.id}', '${parte.carro_id}')">Eliminar</button>
+            </td>
           </tr>
         `;
       }).join("");
@@ -634,6 +658,36 @@
         alert("Error al eliminar el parte: " + (err.message || err));
       }
     }
+
+    async function editarParte(parteId) {
+      const { data: parte, error } = await db
+        .from("partes_trabajo")
+        .select("*, partes_piezas(pieza_id, cantidad)")
+        .eq("id", parteId)
+        .single();
+
+      if (error || !parte) return alert("No se pudo cargar el parte para editar.");
+
+      editandoParteId = parte.id;
+      document.getElementById("carroSelect").value = parte.carro_id;
+      document.getElementById("operarioInput").value = parte.operario;
+      document.getElementById("revSi").checked = !!parte.revision_general;
+      document.getElementById("revNo").checked = !parte.revision_general;
+
+      resetCantTemp();
+      (parte.partes_piezas || []).forEach(it => {
+        cantTemp[it.pieza_id] = it.cantidad;
+      });
+
+      const btn = document.getElementById("btnGuardar");
+      btn.textContent = "Guardar cambios en el parte";
+      btn.style.background = "#d97706";
+
+      render();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      setStatus(`Editando parte del carro ${parte.carro_id} (${parte.fecha}). Modifica arriba y pulsa Guardar cambios.`);
+    }
+
     function exportarCSV() {
       const desde = document.getElementById("fDesde").value;
       const hasta = document.getElementById("fHasta").value;
@@ -673,6 +727,7 @@
       a.href = url;
       a.download = `albaran_${centroFiltro}_${desde}_a_${hasta}.csv`;
       a.click();
+    }
 }
     async function imprimirAlbaran() {
       const desde = document.getElementById("fDesde").value;
